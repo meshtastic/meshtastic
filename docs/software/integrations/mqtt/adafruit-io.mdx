@@ -46,6 +46,8 @@ RSSI = false
 
 From firmware 2.8 the node publishes protobufs only; the JSON topic this script subscribes to is produced by [mqtt-converter](https://github.com/meshtastic/mqtt-converter). Replace `US` in the topic with your region.
 
+On a private broker, use the broker's root exactly as it is. If the root has no region level, such as `msh`, drop `US` and subscribe to `msh/2/json/…` instead.
+
 ```python
 # Persistent mqtt client, watch for voltage, telemetry, message packets and publish them to io
 
