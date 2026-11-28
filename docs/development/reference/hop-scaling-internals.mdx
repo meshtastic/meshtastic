@@ -101,7 +101,7 @@ The second denominator exists for **stability**, not accuracy. Scale-up must tak
 2. `filteringDenominator` is held at its elevated value for 13 rollovers after the last scale-up. The hold counts down only on rollovers where `filteringDenominator` is above `samplingDenominator`, so it starts draining when sampling first scales down, not at the scale-up itself.
 3. Once the hold expires, `filteringDenominator` halves by **one step per hour** toward `samplingDenominator` rather than jumping straight down, giving the hop walk a gradual descent.
 
-A companion array, `denominatorHistory[13]`, records which `filteringDenominator` was in effect when each hour's bit was set, so per-hour totals are always scaled by the multiplier that was actually active for that hour.
+A companion array, `denominatorHistory[13]`, holds the multiplier used to scale each hour's count. It is not a record of the denominator active when each bit was set: a scale-up raises older slots to the new `filteringDenominator` so their bits are re-counted at the stricter gate, and after a reboot every slot is initialised to the restored `filteringDenominator`.
 
 ## The hourly algorithm
 
