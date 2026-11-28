@@ -147,11 +147,11 @@ It reads the same smoothed channel utilisation as the congestion gate, sampled a
 
 | Smoothed utilisation | Regime   | Numerator | Reach limit |
 | :------------------- | :------- | :-------- | :---------- |
-| 25% or more          | Strict   | 1/4       | 50          |
-| 20% to 24%           | Default  | 2/4       | 60          |
-| below 20%            | Generous | 4/4       | 80          |
+| 25% or more          | Strict   | 1         | 50          |
+| 20% to 24%           | Default  | 2         | 60          |
+| below 20%            | Generous | 4         | 80          |
 
-The Strict threshold is AirTime's `polite_channel_util_percent` (25). Because the recommendation applies only while the gate is engaged, Generous takes effect only in the gate's hysteresis band: utilisation reached 20% and has since fallen, but not as far as the 12% release point.
+The Strict threshold is AirTime's `polite_channel_util_percent` (25). Because the recommendation applies only while the gate is engaged, Generous takes effect at any utilisation below 20% while the gate is still engaged: in the hysteresis band after utilisation has fallen from 20%, and also during the release confirmation at or below 12%, before three consecutive low ticks disengage the gate.
 
 The extension rule looks exactly one hop beyond the base hop, and only when there is a hop to look at:
 
