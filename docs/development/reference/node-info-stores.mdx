@@ -14,7 +14,7 @@ This page is an overview of the node-identity and traffic-state databases that t
 2. **Warm tier** (`WarmNodeStore`) - minimal persisted records for hot-store evictees (identity tier 2).
 3. **TMM NodeInfo payload cache** - the ephemeral **third identity tier**: full `User` payloads plus direct-response metadata; PSRAM-backed on hardware, plain heap in native tests.
 
-The fourth store, the **TMM unified cache** - flat 10-byte-per-node traffic-shaping state - is not part of that chain. It sits beside it, keyed by the same node number, and only its 4-bit cached role acts as a final fallback when all three identity tiers miss.
+The fourth store, the **TMM unified cache** - flat 10-byte-per-node traffic-shaping state - is not part of that chain. It sits beside it, keyed by the same node number, and its 4-bit cached role is read by TMM's position policy, outside the identity-tier chain.
 
 Sources of truth, on `develop` - the warm tier and the NodeInfo cache do not exist on `master`: [NodeDB.h](https://github.com/meshtastic/firmware/blob/develop/src/mesh/NodeDB.h) and [NodeDB.cpp](https://github.com/meshtastic/firmware/blob/develop/src/mesh/NodeDB.cpp), [WarmNodeStore.h](https://github.com/meshtastic/firmware/blob/develop/src/mesh/WarmNodeStore.h) and [WarmNodeStore.cpp](https://github.com/meshtastic/firmware/blob/develop/src/mesh/WarmNodeStore.cpp), [TrafficManagementModule.h](https://github.com/meshtastic/firmware/blob/develop/src/modules/TrafficManagementModule.h) and [TrafficManagementModule.cpp](https://github.com/meshtastic/firmware/blob/develop/src/modules/TrafficManagementModule.cpp), with sizing in [mesh-pb-constants.h](https://github.com/meshtastic/firmware/blob/develop/src/mesh/mesh-pb-constants.h).
 
@@ -119,7 +119,9 @@ Not class-tiered - the array is either compiled or it is not. Linear scan in eve
 
 ### Consistency with NodeDB (anti-entropy)
 
-Four mechanisms keep this tier a superset of NodeDB's identities. All **merge rather than overwrite**, so a keyless commit never costs the cache a learned key.
+Four mechanisms replicate NodeDB's identities into this tier, as far as its capacity allows. All **merge rather than overwrite**, so a keyless commit never costs the cache a learned key.
+
+Replication is best-effort: the cache holds at most 2,000 entries, while the hot store (250) and the warm tier (2,000) can together hold more, so a full NodeDB can exceed it.
 
 | Mechanism           | When                         | Role                             |
 | :------------------ | :--------------------------- | :------------------------------- |
@@ -134,7 +136,7 @@ Two details that bite. The reconcile sweep transfers signer verdicts only when *
 
 **Key-commit funnel.** Every path that writes a remote key into the hot store must route the write-through. Full-identity commits funnel through `updateUser()`; bare-key commits - the admin-channel learn during decode, and manual verification - funnel through `commitRemoteKey()`, which carries explicit provenance. Never assign a public key directly when **learning or rotating a remote key**: the cache would silently diverge until the next reconcile. The one direct write during warm-tier re-admission is exempt, because it restores a key the warm tier already holds, which this cache already tracks as a member.
 
-**Enable gate.** The write-through hooks, the sweep, the packet path **and** the key and user accessors all no-op while the module's runtime config flag is off, so cache content, maintenance and reads are keyed to the same condition. This enforces, rather than merely documents, the corollary that the pubkey-pool superset property holds only while the module is enabled: a disabled module's frozen cache never feeds PKI resolution or name rehydration.
+**Enable gate.** The write-through hooks, the sweep, the packet path **and** the key and user accessors all no-op while the module's runtime config flag is off, so cache content, maintenance and reads are keyed to the same condition. This enforces, rather than merely documents, the corollary that the best-effort superset property holds only while the module is enabled: a disabled module's frozen cache never feeds PKI resolution or name rehydration.
 
 ## Property matrix
 
@@ -148,7 +150,7 @@ Side-by-side view of what each store actually holds; "-" means not held.
 | Public key (32 B)          | yes (authoritative)               | yes (keyed entries)              | yes (pinned; TOFU or proven)      | -                           |
 | Key source - XEdDSA signed | bitfield flag                     | 1 bit (in last-heard)            | flag                              | -                           |
 | Key source - manual scan   | bitfield flag                     | - (not carried)                  | flag                              | -                           |
-| Device role                | `role` field                      | 4-bit role (metadata steal)      | in cached `User`                  | 4-bit role (final fallback) |
+| Device role                | `role` field                      | 4-bit role (metadata steal)      | in cached `User`                  | 4-bit role (TMM position policy) |
 | Recency                    | last-heard (Unix s)               | last-heard (128 s quantised)     | `obsTick` (3 min) + observed flag | modular ticks               |
 | Position / telemetry       | satellite accessors               | -                                | -                                 | 8-bit position fingerprint  |
 | Protected / favorite       | bitfield flags                    | 2-bit protected category         | - (membership instead)            | -                           |
@@ -186,7 +188,7 @@ There is no single fallback chain. Every lookup starts at the hot store and then
                                           fail                           fail
 ```
 
-`copyPublicKeyAuthoritative()` stops at the warm tier by design - it is the pin reference that caches are checked _against_, so consulting a cache would make the check circular. The other two both reach the NodeInfo cache but apply different trust: outbound encryption accepts a trust-on-first-use key, because the cost of being wrong is an undeliverable message. An authenticated decrypt accepts only a **key-proven** entry, because the cost of being wrong is accepting a forged sender.
+`copyPublicKeyAuthoritative()` stops at the warm tier by design - it is the pin reference that caches are checked _against_, so consulting a cache would make the check circular. The other two both reach the NodeInfo cache but apply different trust: outbound encryption accepts a trust-on-first-use key, so a first-contact attacker who advertises a key under an unknown recipient's node number can decrypt the messages sent to it. An authenticated decrypt accepts only a **key-proven** entry, because the cost of being wrong is accepting a forged sender.
 
 ### Device role
 
