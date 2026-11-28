@@ -9,7 +9,7 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import { Icon } from "@iconify/react";
 
-The display config options are: Screen On Duration, Auto Carousel Interval, Preferred Display Units, Flip Screen, OLED Definition, Display Mode, Heading Bold, Wake on Tap or Motion, Compass Orientation, and Use 12-Hour Clock. Display config uses an admin message sending a `Config.Display` protobuf.
+The display config options are: Screen On Duration, Auto Carousel Interval, Preferred Display Units, Flip Screen, OLED Definition, Display Mode, Heading Bold, Wake on Tap or Motion, Compass Orientation, Use 12-Hour Clock, Node Name Format, and Message Bubbles. Display config uses an admin message sending a `Config.Display` protobuf.
 
 The coordinate format on the device screen is chosen only on the device, in its GPS Format menu, and the compass style (Dynamic, Fixed Ring or Freeze Heading) in its Compass menu.
 
@@ -65,6 +65,14 @@ Indicates how to rotate or invert the compass orientation on the display.
 ### Use 12-Hour Clock
 
 If false the device will display the time in 24-hour format on screen.  If true, the device will display the time in 12-hour format on screen.
+
+### Node Name Format
+
+If enabled, the display shows long node names in lists and message screens; otherwise it uses short names.
+
+### Message Bubbles
+
+If enabled, messages are drawn as bubbles on the screen. This is on by default on displays at least 200 pixels wide or tall.
 
 ## Display Config Client Availability
 
@@ -148,6 +156,8 @@ All display config options are available in the python CLI. Example commands are
 | display.displaymode               | `DEFAULT`, `TWOCOLOR`, `INVERTED`, `COLOR`                | `DEFAULT`                     |
 | display.heading_bold              | `false`, `true`                                           | `false`                       |
 | display.wake_on_tap_or_motion     | `false`, `true`                                           | `false`                       |
+| display.use_long_node_name        | `false`, `true`                                           | `false`                       |
+| display.enable_message_bubbles    | `false`, `true`                                           | `false` (on for 200 px+ TFTs) |
 
 :::tip
 
