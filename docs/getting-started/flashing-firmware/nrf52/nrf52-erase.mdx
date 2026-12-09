@@ -10,11 +10,7 @@ import Link from "@docusaurus/Link";
 
 Meshtastic uses the [littlefs](https://github.com/littlefs-project/littlefs) library to store configuration, logs, and other data in the internal flash of nRF52, RP2040, & RP2350 devices. Updating the firmware does _not_ erase this additional data, which can cause issues when the format and location of data changes between releases.
 
-:::info
-You may now use the [Meshtastic Web Flasher](https://flasher.meshtastic.org) to Factory Erase your nRF52, RP2040, or RP2350-based devices. Visit the flasher, select your board, and click the trash can icon to the right of the Flash button. This will open a dialogue to begin the erase procedure.
-
-Alternatively, follow the instructions below.
-:::
+The [Meshtastic Web Flasher](https://flasher.meshtastic.org) factory erases nRF52, RP2040, and RP2350 devices. Select your device, then select **Erase Flash** to open the erase dialog. For nRF52 devices, the dialog offers the [bootloader factory erase](#bootloader-factory-erase) file and the SoftDevice-specific erase file. On boards the Meshtastic nRF52 bootloader supports, it also [updates the bootloader](/docs/getting-started/flashing-firmware/nrf52/update-nrf52-bootloader/#method-2-from-the-web-flasher). The following sections cover the same steps without the flasher.
 
 ### nRF52
 

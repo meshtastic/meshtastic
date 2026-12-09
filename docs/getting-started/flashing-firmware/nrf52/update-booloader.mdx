@@ -18,7 +18,7 @@ Many nRF52-based Meshtastic devices ship with, or can be upgraded to, [Meshtasti
 
 ## Supported boards
 
-The Meshtastic nRF52 bootloader builds for the boards below. The second column is the start of the package file name on the releases page: the UF2 for [Method 2](#method-2-using-the-uf2-file) is `update-<package>-<version>_nosd.uf2`, and the zip for [Method 3](#method-3-using-adafruit-nrfutil) is `<package>-<version>_s140_<SoftDevice>.zip`. The third column is the name the device advertises while it waits for a [Bluetooth OTA update](/docs/getting-started/flashing-firmware/nrf52/ota/).
+The Meshtastic nRF52 bootloader builds for the boards in the following table. The second column is the start of the package file name on the releases page: the UF2 for [Method 3](#method-3-using-the-uf2-file) is `update-<package>-<version>_nosd.uf2`, and the zip for [Method 4](#method-4-using-adafruit-nrfutil) is `<package>-<version>_s140_<SoftDevice>.zip`. The third column is the name the device advertises while it waits for a [Bluetooth OTA update](/docs/getting-started/flashing-firmware/nrf52/ota/).
 
 | Board | Package | OTA name |
 | --- | --- | --- |
@@ -72,9 +72,24 @@ For boards the nRF52 bootloader supports, the Meshtastic Android app can flash t
 3. If an upgraded bootloader is published for your board, select **Upgrade bootloader**.
 4. The app reads `INFO_UF2.TXT` from the update drive to confirm the board, then writes the bootloader image. It then asks you to select the update drive again to write the firmware image — two drive selections in total.
 
-See the app's [Firmware Updates guide](https://github.com/meshtastic/Meshtastic-Android/blob/main/docs/en/user/firmware.md) for the full flow. If your board isn't listed yet, or you're not on Android, use one of the manual methods below.
+See the app's [Firmware Updates guide](https://github.com/meshtastic/Meshtastic-Android/blob/main/docs/en/user/firmware.md) for the full flow. If the app doesn't list your board, use one of the following methods.
 
-### Method 2: Using the UF2 File
+### Method 2: From the web flasher
+
+The [Meshtastic Web Flasher](https://flasher.meshtastic.org) installs the bootloader for the boards in the [supported boards](#supported-boards) table. It writes to the device's drive through the browser, which takes desktop Chrome or Edge. Firefox, Safari, and mobile browsers can't write to the drive, so use [Method 3](#method-3-using-the-uf2-file) there.
+
+1. Open the flasher and select your device. For a supported board, the UF2 flash dialog and the erase dialog name the latest bootloader release.
+2. In either dialog, select **Update bootloader**.
+3. Put the device into [bootloader mode](/docs/getting-started/flashing-firmware/nrf52/entering-bootloader-mode/) with **Enter DFU Mode**, or double-press the reset button. A drive appears on your computer.
+4. Select **Select DFU drive**.
+5. In the browser's folder dialog, choose that drive. The flasher reads `INFO_UF2.TXT` to identify the board, then shows the installed version and the file it installs. A board already on the latest release has nothing to install.
+6. Select **Install bootloader**. The flasher downloads the file, verifies its checksum, and writes it to the drive. The device installs the bootloader and restarts, so the drive disappears.
+
+To confirm the update, put the device into bootloader mode again and select the drive in the flasher. It reports the installed bootloader version, which matches the latest release.
+
+The flasher writes nothing when `INFO_UF2.TXT` has no `Board-ID` line or names a board with no published bootloader. If the device comes back as the drive by itself after the update, the firmware was overwritten: copy the firmware `.uf2` onto the drive, as described at the end of Method 3.
+
+### Method 3: Using the UF2 File
 
 Depending on your device, you need to select the correct bootloader package. For every board in the [supported boards](#supported-boards) table, download the `update-<package>-<version>_nosd.uf2` file for your board from the [latest Meshtastic nRF52 bootloader release](https://github.com/meshtastic/nRF52_Bootloader/releases/latest).
 
@@ -86,7 +101,7 @@ Depending on your device, you need to select the correct bootloader package. For
 
 The installed firmware normally survives a bootloader update. On 2.6.0 and later, a firmware larger than 744 KB (SoftDevice 6.1.1) or 740 KB (SoftDevice 7.3.0) overlaps the area the new bootloader is staged in, so the device comes back in bootloader mode showing NO FIRMWARE: copy the firmware `.uf2` again.
 
-### Method 3: Using adafruit-nrfutil
+### Method 4: Using adafruit-nrfutil
 
 :::warning
 
@@ -120,6 +135,6 @@ adafruit-nrfutil --singlebank --touch 1200 --verbose dfu serial --package <downl
 
 Flashing the bootloader package this way clears the bootloader's record of the installed firmware, so the device comes back with no firmware to start. That is expected, not a failure. On 2.6.0 and later, while the USB cable stays connected to a computer, the device comes straight back as the UF2 drive, showing NO FIRMWARE on boards with a display: copy the firmware `.uf2` onto it. Unplugged, it waits for a [Bluetooth OTA update](/docs/getting-started/flashing-firmware/nrf52/ota/) instead. If no drive appears, put the device into [bootloader mode](/docs/getting-started/flashing-firmware/nrf52/entering-bootloader-mode/) and copy the firmware across.
 
-### Method 4: Using a Debugger
+### Method 5: Using a Debugger
 
 If the above methods do not work and if the hardware supports it (i.e., has the required SWD pins), a debugger like a DAPLink or J-Link can be used to flash the bootloader directly. Refer to the [Debugger Instructions](https://meshtastic.org/docs/getting-started/flashing-firmware/nrf52/convert-rak4631r/#debugger) for an example with the RAK4631.
