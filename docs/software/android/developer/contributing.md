@@ -1,7 +1,7 @@
 ---
 title: Contributing
 sidebar_position: 8
-last_updated: 2026-10-21
+last_updated: 2026-11-12
 description: Branch naming, commit style, PR workflow, and the verification gates a change must pass before merge.
 parent: Developer Guide
 ---
@@ -78,7 +78,7 @@ Run formatting:
 
 ## Architecture Rules
 
-- Feature modules must not depend on other feature modules; `feature:map-maplibre` and `feature:coverage` building on `feature:map` and `feature:map-terrain` are the exceptions
+- Feature modules must not depend on other feature modules; `feature:map-maplibre` and `feature:coverage` building on `feature:map` and `feature:map-terrain` are the exceptions. `appShell` is where the hosts' shared screen composes them
 - `commonMain` must not contain `android.*`, `java.io.*`, or platform-specific imports
 - Prefer interface + DI over `expect`/`actual` for complex platform behaviors
 - All navigation routes must be `@Serializable` and defined in `Routes.kt`
@@ -101,6 +101,7 @@ node scripts/check-doc-coverage.js .
 node scripts/check-doc-aliases.js .
 node scripts/check-doc-freshness.js docs/en --max-age-days=180
 python3 scripts/docs/sync-locale-front-matter.py --check
+bash scripts/check-docs-screenshots.sh
 ```
 
 Prose in `docs/en/` follows Section 11 of the [Meshtastic Client Design Standards](https://github.com/meshtastic/design/tree/master/standards) — see [Documentation Style](documentation-style.md) for what's specific to this repository.

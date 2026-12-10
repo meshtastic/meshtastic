@@ -1,7 +1,7 @@
 ---
 title: Codebase
 sidebar_position: 2
-last_updated: 2026-10-21
+last_updated: 2026-11-20
 description: Repository layout, package namespacing, and the Gradle build system — convention plugins, build variants, and key tasks.
 parent: Developer Guide
 ---
@@ -19,7 +19,9 @@ Meshtastic-Android/
 │   ├── src/google/         # Google Play flavor (proprietary Google integrations — Gemini, Maps, Play services)
 │   └── src/fdroid/         # F-Droid flavor (FOSS-only)
 ├── desktopApp/             # Desktop JVM application
-├── feature/                # Feature modules (KMP, except widget)
+├── webApp/                 # Kotlin/Wasm browser application, opt-in (webApp/README.md)
+├── appShell/               # The main screen and navigation graph every host shows
+├── feature/                # Feature modules (KMP, except widget and xr)
 │   ├── intro/
 │   ├── messaging/
 │   ├── connections/
@@ -33,6 +35,7 @@ Meshtastic-Android/
 │   ├── docs/
 │   ├── wifi-provision/
 │   ├── widget/             # Android library
+│   ├── xr/                 # Android library
 │   └── discovery/
 ├── core/                   # Core infrastructure modules (KMP, except barcode and nfc)
 │   ├── barcode/            # Android library
@@ -106,6 +109,7 @@ Located in `build-logic/convention/src/main/kotlin/`. The full set is registered
 | `meshtastic.kmp.library` | Shared KMP library module |
 | `meshtastic.kmp.library.compose` | KMP library that also ships Compose UI |
 | `meshtastic.kmp.jvm.android` | Adds the `jvmAndroidMain` source set shared by the Android and desktop JVM targets |
+| `meshtastic.kmp.web` | Adds the opt-in `wasmJs` target, registered only with `-Pmeshtastic.web=true`, and the `nonWebMain`/`nonWebTest` and `nonAndroidMain` source sets |
 | `meshtastic.koin` | Koin Annotations + K2 compiler plugin |
 | `meshtastic.kotlinx.serialization` | Serialization plugin setup |
 | `meshtastic.android.room` | Room KMP setup and schema location |
