@@ -196,6 +196,12 @@ Tap any node to see the full detail view with hardware info, signal metrics, env
 
 For messageable nodes, use **Actions > Share Contact QR** to show a Meshtastic contact link and QR code that another device can scan.
 
+### Print a Contact as a Name Tag
+
+With a Niimbot D110 label printer, the contact share sheet also offers **Print Name Tag**. It prints the contact's QR code, names and node ID on a 12 mm die-cut label, laid out like a HELLO MY NODE IS name tag, so anyone can scan it to add the contact. The layout is the one meshtastic/labeltastic prints.
+
+Choose 30 or 40 mm labels to match the roll you have loaded. The first time, turn the printer on, close the Niimbot app, and pick the printer from the list; after that the sheet reconnects to it on its own. If the short name is a single emoji, it prints on the right like a pin, and the long name becomes the big line.
+
 ### Write a Contact to an NFC Tag
 
 On iPhones with NFC hardware (iOS 18 or later), the contact share sheet also offers **Write to NFC Tag**. Hold a writable NFC tag near the top of your iPhone and the contact link is saved to it, replacing whatever the tag held before. Anyone can then tap that tag with their phone to open the contact in Meshtastic — the tag carries exactly the same link the QR code encodes.
@@ -257,6 +263,8 @@ Below the screen are the radio's buttons: four directions around **OK**, with **
 The radio's 3D model at the top of the same node detail shows its screen live too, on the model's own display, while the model is open, and in the room from the AR button. So does the model on the stand in the Apple Vision Pro [cinema](cinema.md#radio-models), with the radio's buttons on the card beside it.
 
 The screen only comes over your direct connection to the radio, never over the mesh, so it isn't available for other nodes. Firmware that can't share its screen doesn't show the row.
+
+Sharing the screen needs firmware 2.8.3 or later on a radio running BaseUI. InkHUD radios can't share theirs, and Meshtastic UI (MUI) radios only on firmware built with MUI mirroring, which no release enables, and only on boards that can also run BaseUI. An MUI radio sends its screen to one connection at a time, so a second app gets no picture until the first stops.
 
 ### Remote Shell
 
