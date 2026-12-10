@@ -5,7 +5,10 @@
 }
 
 .split-item {
+  display: flex;
   flex: 1;
+  align-items: center;
+  justify-content: center;
   max-width: 300px;
   text-align: center;
 }
@@ -74,17 +77,6 @@
 
 .tabs__item--active {
   border-bottom-color: var(--ifm-tabs-color-active-border);
-}
-
-@media (width <=80rem) {
-  .osTabs .tabs {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .osTabs .tabs__item {
-    justify-content: flex-start;
-  }
 }
 
 

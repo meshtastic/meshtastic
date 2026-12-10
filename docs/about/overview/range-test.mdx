@@ -7,6 +7,8 @@ sidebar_position: 4
 description: "Explore Meshtastic's impressive range achievements with detailed modem settings and device configurations for both ground and air records."
 ---
 
+import useBaseUrl from "@docusaurus/useBaseUrl";
+
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 
@@ -19,7 +21,43 @@ values={[
 
 <TabItem value="ground">
 
-#### Current Ground Record: 331km
+#### Current Ground Record: 354km
+
+- **Range:** 354km (220 miles)
+- **Record Holders:** _Marco Magnanelli (ComarcaMesh)_ & _SOMesh_
+- **Date:** 1-2 November 2026, recorded again on 2-3 November
+- **Source:** [ComarcaMesh report and data](https://comarcamesh.com.ar/informeBahia-Viedma/)
+- **Propagation:** tropospheric duct after sunset, path partly over the sea
+- **Verification:** the hop appears in 18 traceroutes on 1-2 November, 4 of them in both directions, and in both directions the next night. Best SNR -6.5 dB at Node A and -7 dB at Node B. The position report that Node B sent on 3 November matches the coordinates used for the distance
+
+<h5 id="modem-settings-354">Modem Settings</h5>
+
+Medium_Fast Preset
+
+- **Frequency:** 915 MHz (ANZ region)
+- **Bandwidth:** 250
+- **Spread Factor:** 9
+- **Coding Rate:** 4/5
+
+<h5 id="node-a-354">Node A</h5>
+
+- **Device:** [Seeed SenseCAP Solar Node P1](/docs/hardware/devices/seeed-studio/sensecap/solar-node/) (PAT1, ComarcaMesh)
+- **Firmware Version:** 2.7.26
+- **Antenna:** Stock antenna
+- **Role:** ROUTER
+- **Location:** tower in Carmen de Patagones, Argentina, antenna about 65 m above sea level
+
+<h5 id="node-b-354">Node B</h5>
+
+- **Device:** [Heltec Mesh Node T114](/docs/hardware/devices/heltec-automation/mesh-node/?heltec=mesh_node_t114) (C-3A, SOMesh)
+- **Firmware Version:** 2.7.26
+- **Antenna:** Homemade J-pole
+- **Role:** ROUTER
+- **Location:** 90 m tower in Tres Arroyos, Argentina, 202 m above sea level according to the node's position report
+
+<img src={useBaseUrl("/img/records/ComarcaMesh-SOMesh-map.webp")} alt="Map of the 354 km hop between Carmen de Patagones and Tres Arroyos" />
+
+#### Previous Ground Record: 331km
 
 - **Range:** 331km (205 miles)
 - **Record Holders:** _MartinR7_ & _alleg_
@@ -27,9 +65,9 @@ values={[
 
 <h5 id="modem-settings-331">Modem Settings</h5>
 
-Default Very Long Slow
+Very Long Slow Preset
 
-- **Frequency:** 868MHz
+- **Frequency:** 868 MHz
 - **Bandwidth:** 62.5
 - **Spread Factor:** 12
 - **Coding Rate:** 4/8
@@ -46,17 +84,17 @@ Default Very Long Slow
 - **Firmware Version:** 2.4.2
 - **Antenna:** RAKARJ17
 
-<img src="/img/records/MartinR7-XARC.webp" alt="Node A" />
+<img src={useBaseUrl("/img/records/MartinR7-XARC.webp")} alt="Node A" />
 
-<img src="/img/records/MartinR7-Sneznik.webp" alt="Node B" />
+<img src={useBaseUrl("/img/records/MartinR7-Sneznik.webp")} alt="Node B" />
 
-<img src="/img/records/MartinR7-map.webp" alt="Map" />
+<img src={useBaseUrl("/img/records/MartinR7-map.webp")} alt="Map" />
 
-<img src="/img/records/MartinR7-map2.webp" alt="Map2" />
+<img src={useBaseUrl("/img/records/MartinR7-map2.webp")} alt="Map2" />
 
-<img src="/img/records/MartinR7-path.webp" alt="Path" />
+<img src={useBaseUrl("/img/records/MartinR7-path.webp")} alt="Path" />
 
-<img src="/img/records/MartinR7-message-trace.webp" alt="Trace" />
+<img src={useBaseUrl("/img/records/MartinR7-message-trace.webp")} alt="Trace" />
 
 #### Previous Ground Record: 254km
 
@@ -66,9 +104,9 @@ Default Very Long Slow
 
 <h5 id="modem-settings-254">Modem Settings</h5>
 
-Default Long_Fast
+Long_Fast Preset
 
-- **Frequency:** 915MHz
+- **Frequency:** 915 MHz
 - **Bandwidth:** 250
 - **Spread Factor:** 11
 - **Coding Rate:** 4/8
@@ -77,19 +115,19 @@ Default Long_Fast
 
 - **Device:** [RAK4631 Core](/docs/hardware/devices/rak-wireless/wisblock/core-module/?rakcore=RAK4631) with [RAK 5005-O Base Board](/docs/hardware/devices/rak-wireless/wisblock/base-board/?rakbase=RAK5005-O)
 - **Firmware Version:** 2.1.17
-- **Antenna:** 902-928MHz 5.8 dBi Slinkdsco Outdoor
+- **Antenna:** 902-928 MHz 5.8 dBi Slinkdsco Outdoor
 
 <h5 id="node-b-254">Node B</h5>
 
 - **Device:** [RAK4631 Core](/docs/hardware/devices/rak-wireless/wisblock/core-module/?rakcore=RAK4631) with [RAK 19003 Mini Base Board](/docs/hardware/devices/rak-wireless/wisblock/base-board/?rakbase=RAK19003)
 - **Firmware Version:** 2.1.18
-- **Antenna:** Standard LoRa 915MHz 60mm 2dBi Omnidirectional
+- **Antenna:** Standard LoRa 915 MHz 60mm 2dBi Omnidirectional
 
-<img src="/img/records/kboxlabs_sender.webp" alt="Sending Node" />
+<img src={useBaseUrl("/img/records/kboxlabs_sender.webp")} alt="Sending Node" />
 
-<img src="/img/records/kboxlabs_receiver.webp" alt="Receiving Node" />
+<img src={useBaseUrl("/img/records/kboxlabs_receiver.webp")} alt="Receiving Node" />
 
-<img src="/img/records/kboxlabs_map.webp" alt="Geographic Locations" />
+<img src={useBaseUrl("/img/records/kboxlabs_map.webp")} alt="Geographic Locations" />
 
 #### Previous Record 166km
 
@@ -99,7 +137,7 @@ Default Long_Fast
 
 <h5 id="modem-settings-166">Modem Settings</h5>
 
-- **Frequency:** 868MHz
+- **Frequency:** 868 MHz
 - **Bandwidth:** 125
 - **Spread Factor:** 12
 - **Coding Rate:** 4/8
@@ -108,13 +146,13 @@ Default Long_Fast
 
 - **Device:** [LILYGO TTGO T-Beam w/ SX1262](/docs/hardware/devices/lilygo/tbeam/?t-beam=sx1262)
 - **Firmware Version:** 1.2
-- **Antenna:** [868MHz 5dBi Antenna](https://ivent.co.nz/product/category/1000/868mhz%205dbi%20antenna%20193mm%20black%20sma%20%28m%29/38646)
+- **Antenna:** [868 MHz 5dBi Antenna](https://ivent.co.nz/product/category/1000/868mhz%205dbi%20antenna%20193mm%20black%20sma%20%28m%29/38646)
 
 <h5 id="node-b-166">Node B</h5>
 
 - **Device:** [LILYGO TTGO T-Beam w/ SX1262](/docs/hardware/devices/lilygo/tbeam/?t-beam=sx1262)
 - **Firmware Version:** 1.2
-- **Antenna:** [868MHz Vertical 6dBi](https://ivent.co.nz/product/category/1000/868mhz%20vertical%206dbi%20antenna/38606)
+- **Antenna:** [868 MHz Vertical 6dBi](https://ivent.co.nz/product/category/1000/868mhz%20vertical%206dbi%20antenna/38606)
 
 ![Topographical Map](/img/records/topographical_map.webp)
 
@@ -138,9 +176,9 @@ Default Long_Fast
 
 <h5 id="modem-settings-206">Modem Settings</h5>
 
-Default Long_Fast
+Long_Fast Preset
 
-- **Frequency:** 915MHz
+- **Frequency:** 915 MHz
 - **Bandwidth:** 250
 - **Spread Factor:** 11
 - **Coding Rate:** 4/8
@@ -157,9 +195,9 @@ Default Long_Fast
 - **Firmware Version:** 2.1.10 (modified to place GPS in flight mode)
 - **Antenna:** Stock Antenna
 
-<img src="/img/records/Devices-Balloon.webp" alt="Nodes and Balloon" />
+<img src={useBaseUrl("/img/records/Devices-Balloon.webp")} alt="Nodes and Balloon" />
 
-<img src="/img/records/app-screenshots.webp" alt="App Screenshots" />
+<img src={useBaseUrl("/img/records/app-screenshots.webp")} alt="App Screenshots" />
 
 </TabItem>
 </Tabs>

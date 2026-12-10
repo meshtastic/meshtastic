@@ -1,0 +1,31 @@
+---
+id: meshstick
+title: MeshStick
+sidebar_label: MeshStick
+sidebar_position: 1
+description: MeshStick
+---
+
+import { DeviceImage } from "@site/src/components/DeviceImage";
+
+The MeshStick is a CH341 USB-to-SPI LoRa radio with a Semtech SX1262 transceiver, sold assembled by Elecrow and also published as open hardware you can build yourself.
+
+<DeviceImage device="meshstick_board.svg" alt="MeshStick board, showing the SX1262 module, CH341 bridge, SMA connector, and USB-A plug" size="lg" center />
+
+### Features
+
+- Semtech SX1262 with TCXO, up to 22 dBm
+- Identifies itself over USB, so meshtasticd selects the right configuration automatically
+- USB 2.0 Type-A plug, with an SMA connector for the LoRa antenna
+
+### Configuration
+
+Select `lora-usb-meshstick-1262.yaml` from the available configuration files. Copy it from `/etc/meshtasticd/available.d` into `/etc/meshtasticd/config.d`, as described in [Usage](/docs/meshtasticd/usage/).
+
+### Purchase Links
+
+[Elecrow](https://msh.to/meshstick/)
+
+### Schematic
+
+MeshStick information and gerbers are available on [GitHub](https://github.com/markbirss/MESHSTICK).

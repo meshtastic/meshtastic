@@ -39,7 +39,6 @@ How long to wait between sending sequential test packets. 0 is default which dis
 
 | Radio Setting | `range_test.sender` |
 | :-----------: | :-----------------: |
-|   Long Slow   |         60          |
 |   Long Fast   |         30          |
 |    Medium     |         15          |
 |  Short Fast   |         15          |
@@ -54,7 +53,7 @@ How long to wait between sending sequential test packets. 0 is default which dis
 
 If enabled, all received messages are saved to the device's flash memory in a file named `rangetest.csv`.
 
-To access this file, first turn on the WiFi on your device and connect to your network. Once you can connect to your device, navigate to `meshtastic.local/rangetest.csv` (or your_device_ip/rangetest.csv) and the file will be downloaded automatically. This file will only be created after receiving initial messages.
+To access this file, first turn on the Wi-Fi on your device and connect to your network. Once you can connect to your device, navigate to `meshtastic.local/rangetest.csv` (or your_device_ip/rangetest.csv) and the file will be downloaded automatically. This file will only be created after receiving initial messages.
 
 To prevent filling up the storage, the device will abort writing if there is less than 50kb of space on the filesystem.
 
@@ -75,7 +74,7 @@ values={[
 ]}>
 <TabItem value="android">
 
-#### Android
+### Android
 
 :::info
 
@@ -91,7 +90,7 @@ Android exports a rangetest.csv file from packets in the Debug Log. To clear old
 </TabItem>
 <TabItem value="apple">
 
-#### Apple
+### Apple
 
 :::info
 All range test module config options are available on iOS, iPadOS and macOS at Settings > Module Configuration > Range Test.
@@ -102,7 +101,7 @@ Apple apps also have the option to download logged position data which is stored
 </TabItem>
 <TabItem value="cli">
 
-#### CLI
+### CLI
 
 :::info
 
@@ -148,7 +147,7 @@ meshtastic --set range_test.sender 0
 </TabItem>
 <TabItem value="web">
 
-#### Web
+### Web
 
 :::info
 

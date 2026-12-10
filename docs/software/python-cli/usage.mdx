@@ -14,7 +14,7 @@ The `meshtastic` command is not run within python but is a script run from your 
 
 ## Viewing Serial Output
 
-The `--noproto` command in the Meshtastic Python CLI is used to disable the API and function merely as a "dumb serial terminal." This mode of operation allows both the API and device functionalities to remain accessible for regular use, while simultaneously providing a window into the raw serial output. This feature can be particularly useful for debugging, development, or understanding the low-level communication between devices. Depends on a physically cabled serial connection. It will connect but not display information over a network (--host) or Bluetooth (--ble) connection.
+The `--noproto` command in the Meshtastic Python CLI is used to disable the API and function merely as a "dumb serial terminal." This mode of operation allows both the API and device functionalities to remain accessible for regular use, while simultaneously providing a window into the raw serial output. This feature can be particularly useful for debugging, development, or understanding the low-level communication between devices. Depends on a physically cabled serial connection. It will connect but not display information over a network (`--host`) or Bluetooth (`--ble`) connection.
 
 ```shellsession title="Example Usage"
 user@host % meshtastic --noproto
@@ -62,9 +62,7 @@ Or to configure an ESP32 based board to join a Wifi network as a station:
 meshtastic --set network.wifi_ssid mywifissid --set network.wifi_psk mywifipsw --set network.wifi_enabled 1
 ```
 
-:::note
-For a full list of preferences which can be set (and their documentation) can be found in the [protobufs](https://buf.build/meshtastic/protobufs/docs/main:meshtastic#meshtastic.User).
-:::
+Settings and their accepted values are listed under [Configuration](/docs/configuration/); field definitions are in the [protobufs](https://buf.build/meshtastic/protobufs/docs/main:meshtastic#meshtastic.User).
 
 ### Changing channel settings
 
@@ -200,7 +198,7 @@ meshtastic --ble Meshtastic_1234 --export-config > config.yaml
 #### Send a command to a remote device using the --dest option:
 
 ```shell
-meshtastic --dest '!fe1932db4' --set device.is_managed false --ble Meshtastic_9abc
+meshtastic --dest '!fe1932db4' --set security.is_managed false --ble Meshtastic_9abc
 ```
 
 #### For debugging, you can enable verbose BLE logging by adding the `--debug` flag:
@@ -236,3 +234,11 @@ There is a problem with Big Sur and pyserial. The workaround is to install a new
 ```shell
 pip3 install -U --pre pyserial
 ```
+
+### `[Errno -2] Name or service not known` / `[Errno -3] Temporary failure in name resolution`
+
+DNS failures: the `--host` name did not resolve (`-2`) or the lookup itself failed (`-3`). `.local` mDNS names often fail on Windows and in containers — use the node's IP instead, for example `meshtastic --host 192.168.1.50 --info`.
+
+### `Warning: Error processing received packet: 'NoneType' object has no attribute 'get'`
+
+A packet the CLI cannot decode, usually one encrypted with a channel key your node does not have. Non-fatal — the packet is skipped and the CLI continues.

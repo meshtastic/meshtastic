@@ -2,14 +2,14 @@
 id: device
 title: Device Configuration
 sidebar_label: Device
-description: Learn about and compare device roles such as Client, Repeater, and Router as well as other Device settings.
+description: Learn about and compare device roles such as Client and Router as well as other Device settings.
 ---
 
 import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import { Icon } from "@iconify/react";
 
-The device config options are: Role, Rebroadcast Mode, GPIO for User Button, GPIO for PWM Buzzer, Node Info Broadcast Seconds, Double Tap as Button Press, Disable Triple Click, Timezone Definition, and LED Heartbeat Disabled. Device config uses an admin message sending a `Config.Device` protobuf.
+The device config options are: Role, Rebroadcast Mode, GPIO for User Button, GPIO for PWM Buzzer, Node Info Broadcast Seconds, Double Tap as Button Press, Timezone Definition, and LED Heartbeat Disabled. Device config uses an admin message sending a `Config.Device` protobuf.
 
 ## Device Config Values
 
@@ -26,11 +26,9 @@ The device config options are: Role, Rebroadcast Mode, GPIO for User Button, GPI
 | SENSOR         | Broadcasts telemetry packets as priority.                                                                                                                        | Deploying in scenarios where gathering environmental or other sensor data is crucial, with efficient power usage and frequent updates.                      |
 | TAK            | Optimized for ATAK system communication, reduces routine broadcasts.                                                                                             | Integration with ATAK systems (via the Meshtastic ATAK Plugin) for communication in tactical or coordinated operations.                                     |
 | TAK_TRACKER    | Enables automatic TAK PLI broadcasts and reduces routine broadcasts.                                                                                             | Standalone PLI integration with ATAK systems for communication in tactical or coordinated operations.                                                       |
-| REPEATER [^4] | Infrastructure node for extending network coverage by always rebroadcasting packets once with minimal overhead. Not visible in Nodes list.                       | Best positioned in strategic locations to maximize the network's overall coverage. Device is not shown in topology.                                       |
 | ROUTER         | Infrastructure node for extending network coverage by always rebroadcasting packets once. Visible in Nodes list.                                                 | Best positioned in strategic locations to maximize the network's overall coverage. Device is shown in topology.                                             |
 | ROUTER_LATE    | Infrastructure node that always rebroadcasts packets once but only after all other modes, ensuring additional coverage for local clusters. Visible in Nodes list. More details in our blog: [Demystifying Router Late](/blog/demystifying-router-late/) | Ideal for covering dead spots or ensuring reliability for a cluster of nodes where placement doesn’t benefit the broader mesh. Device is shown in topology. |
 
-[^4]: This role has been deprecated as of firmware version 2.7.11
 :::tip
 Still not sure which role to use? Check out our blog post: [Choosing the Right Device Role](/blog/choosing-the-right-device-role/)
 :::
@@ -41,7 +39,7 @@ Looking for ROUTER_CLIENT? This role was deprecated in firmware 2.3.15. Learn mo
 
 This table shows the **default** values after selecting a preset. As always, individual settings can be adjusted after choosing a preset.
 
-| Device Role    | BLE/WiFi/Serial | Screen Enabled | Power Consumption | Retransmit     | Prioritized Routing | Visible in Nodes List |
+| Device Role    | BLE/Wi-Fi/Serial | Screen Enabled | Power Consumption | Retransmit     | Prioritized Routing | Visible in Nodes List |
 | -------------- | --------------- | -------------- | ----------------- | -------------- | ------------------- | --------------------- |
 | CLIENT         | Yes             | Yes            | Regular           | Yes            | No                  | Yes                   |
 | CLIENT_MUTE    | Yes             | Yes            | Lowest            | No             | No                  | Yes                   |
@@ -54,7 +52,6 @@ This table shows the **default** values after selecting a preset. As always, ind
 | TAK_TRACKER    | Yes             | Optional       | Regular           | Yes            | No                  | Yes                   |
 | ROUTER         | No[^2]          | No             | High              | Yes            | Yes                 | Yes                   |
 | ROUTER_LATE    | Yes             | Yes            | High              | Yes            | No                  | Yes                   |
-| REPEATER       | Yes             | No             | High              | Yes            | Yes                 | No                    |
 
 [^1]: **Awake Only** indicates retransmissions will occur normally but not while asleep between transmission intervals.
 
@@ -66,7 +63,7 @@ This table shows the **default** values after selecting a preset. As always, ind
 
 ### ESP32 Platform Only
 
-Every role except for the `TRACKER` and `SENSOR` roles are capable of traditional _sleep_ behavior using the `power.is_power_saving` setting. When a node goes to sleep, in general, the serial console, peripherals, GPS, and WiFi/Bluetooth radio are all shut down to conserve power. The CPU will enter a low power state (light sleep or deep sleep on the ESP32). The LoRA radio will be left on stand-by for receiving any packets which will _wake up_ the device to resume services and respond.
+Every role except for the `TRACKER` and `SENSOR` roles are capable of traditional _sleep_ behavior using the `power.is_power_saving` setting. When a node goes to sleep, in general, the serial console, peripherals, GPS, and Wi-Fi/Bluetooth radio are all shut down to conserve power. The CPU will enter a low power state (light sleep or deep sleep on the ESP32). The LoRA radio will be left on stand-by for receiving any packets which will _wake up_ the device to resume services and respond.
 
 Timeout configurations of `display.screen_on_secs` (Screen timeout), `power.min_wake_secs` (Minimum time till sleep), and `power.wait_bluetooth_secs` (Bluetooth timeout) will delay a node's transition to a sleep state. The timeouts and subsequent transition to sleep states may also be _reset_ by external events or actions such as receiving a packet, pressing a button, or connecting via client through serial or other means.
 
@@ -83,7 +80,7 @@ This setting defines the device's behavior for how messages are rebroadcasted.
 |        Value         |                                                                                                  Description                                                                                                  |
 | :------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
 |        `ALL`         |               ALL (Default) - This setting will rebroadcast ALL messages from its primary mesh as well as other meshes with the same modem settings, including when encryption settings differ.               |
-| `ALL_SKIP_DECODING`  |                                  ALL_SKIP_DECODING - Same as behavior as ALL, but skips packet decoding and simply rebroadcasts them. **Only available with Repeater role.**                                  |
+| `ALL_SKIP_DECODING`  |                                  ALL_SKIP_DECODING - Kept for compatibility; behaves the same as `ALL`.                                  |
 |     `LOCAL_ONLY`     |             LOCAL_ONLY - Ignores observed messages from foreign meshes that are open or those which it cannot decrypt. Only rebroadcasts message on the nodes local primary / secondary channels.             |
 |     `KNOWN_ONLY`     |            KNOWN_ONLY - Ignores observed messages from foreign meshes like LOCAL_ONLY, but takes it a step further by also ignoring messages from nodenums not in the node's known list (NodeDB).             |
 |        `NONE`        |                                       NONE - Only permitted for SENSOR, TRACKER and TAK_TRACKER roles, this will inhibit all rebroadcasts, not unlike CLIENT_MUTE role.                                       |
@@ -104,10 +101,6 @@ This is the number of seconds between NodeInfo message (containing i.a. long and
 ## Double Tap as Button Press
 
 This option will enable a double tap, when a supported accelerometer is attached to the device, to be treated as a button press.
-
-## Disable Triple Click
-
-Disables the triple-press of user button to enable or disable GPS.
 
 ## TZDEF (Timezone Definition)
 
@@ -161,7 +154,7 @@ If true, disable the default blinking LED (LED_PIN) behavior on the device.
 
 <TabItem value="android">
 
-#### Android
+### Android
 
 :::info
 
@@ -175,7 +168,7 @@ Device Config is available for Android.
 </TabItem>
 <TabItem value="apple">
 
-#### Apple
+### Apple
 
 :::info
 All device config options other than NTP Server are available on iOS, iPadOS and macOS at Settings > Device Configuration > Device.
@@ -184,7 +177,7 @@ All device config options other than NTP Server are available on iOS, iPadOS and
 </TabItem>
 <TabItem value="cli">
 
-#### CLI
+### CLI
 
 :::info
 
@@ -194,13 +187,12 @@ All device config options are available in the python CLI. Example commands are 
 
 | Setting                           | Acceptable Values                                                  | Default           |
 | --------------------------------- | ------------------------------------------------------------------ | ----------------- |
-| device.role                       | `CLIENT`, `CLIENT_MUTE`, `ROUTER`, `REPEATER`, `TRACKER`, `SENSOR` | `CLIENT`          |
+| device.role                       | `CLIENT`, `CLIENT_MUTE`, `ROUTER`, `TRACKER`, `SENSOR`             | `CLIENT`          |
 | device.rebroadcast_mode           | `ALL`, `ALL_SKIP_DECODING`, `LOCAL_ONLY`                           | `ALL`             |
 | device.button_gpio                | `0` - `34`                                                         | `0`               |
 | device.buzzer_gpio                | `0` - `34`                                                         | `0`               |
 | device.node_info_broadcast_secs   | `3600` - `UINT MAX`                                                | `10800` (3 hours) |
 | device.double_tap_as_button_press | `false`, `true`                                                    | `false`           |
-| device.disable_triple_click       | `false`, `true`                                                    | `false`           |
 
 :::tip
 
@@ -223,7 +215,7 @@ meshtastic --set device.tzdef UTC0
 </TabItem>
 <TabItem value="web">
 
-#### Web
+### Web
 
 :::info
 All device config options are available in the Web UI.

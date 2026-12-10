@@ -15,7 +15,7 @@ import { MeshTopology } from "@site/src/components/MeshTopology";
 
 ## How Meshtastic Works
 
-Meshtastic creates a mesh network where devices communicate using LoRa radio. Connect your phone or computer to a radio via Bluetooth, WiFi, or USB — and communicate with others across vast distances without any internet or cell service.
+Meshtastic creates a mesh network where devices communicate using LoRa radio. Connect your phone or computer to a radio via Bluetooth, Wi-Fi, or USB — and communicate with others across vast distances without any internet or cell service.
 
 <MeshTopology />
 
@@ -25,11 +25,13 @@ Before you begin, it's important to determine which kind of hardware you're usin
 
 There is also a wide range of [community supported hardware](/docs/hardware/devices/community-supported/) available; however, these devices are not officially supported by Meshtastic. Please reach out to the community via [Discord](https://msh.to/discord) for assistance.
 
+[Maker hardware](/docs/hardware/devices/maker/) comes from small, independent hardware makers who want to build hardware for, and support, the Meshtastic project.
+
 Below you'll find examples of supported hardware organized by MCU type. Once you've identified your device, we'll walk you through verifying your data cable, flashing the firmware, and connecting and configuring your device.
 
 ## ESP32
 
-The ESP32 chip is equipped with both WiFi and Bluetooth, making it ideal for devices that need web interface access or WiFi-based configuration. ESP32-S3 variants offer improved performance.
+The ESP32 chip is equipped with both Wi-Fi and Bluetooth, making it ideal for devices that need web interface access or Wi-Fi-based configuration. ESP32-S3 variants offer improved performance.
 
 ### Partner Hardware
 
@@ -57,7 +59,13 @@ The ESP32 chip is equipped with both WiFi and Bluetooth, making it ideal for dev
 
 <div style={{ clear: "both" }} />
 
-### Backer Hardware
+<DeviceImage device="heltec_v4.svg" float="right" size="xs" />
+
+#### HELTEC®
+
+[LoRa32 V4](/docs/hardware/devices/heltec-automation/lora32/?heltec=v4) — ESP32-S3 board with built-in 0.96 inch OLED display
+
+<div style={{ clear: "both" }} />
 
 <DeviceImage device="t-deck.svg" float="right" size="sm" />
 
@@ -67,6 +75,8 @@ The ESP32 chip is equipped with both WiFi and Bluetooth, making it ideal for dev
 
 <div style={{ clear: "both" }} />
 
+### Backer Hardware
+
 <DeviceImage device="station-g2.svg" float="right" size="sm" />
 
 #### B&Q Consulting
@@ -75,17 +85,17 @@ The ESP32 chip is equipped with both WiFi and Bluetooth, making it ideal for dev
 
 <div style={{ clear: "both" }} />
 
-<DeviceImage device="seeed-xiao-s3.svg" float="right" size="sm" />
+<DeviceImage device="m5stack_cardputer.svg" float="right" size="sm" />
 
-### Community Supported
+#### M5Stack
 
-[Xiao ESP32-S3 Kit](/docs/hardware/devices/community-supported/seeed-studio/wio-series/wio-sx1262s/?wio-sx1262=esp32-s3) — Compact LoRa dev kit
+[Cardputer Mesh Kit](/docs/hardware/devices/m5stack/cardputer/) — Pocket messaging terminal with keyboard, LoRa cap, and GNSS
 
 <div style={{ clear: "both" }} />
 
 ## nRF52
 
-The nRF52 chip is much more power efficient than the ESP32 chip and easier to update via UF2 bootloader, but is only equipped with Bluetooth (no WiFi). Ideal for battery-powered and solar deployments.
+The nRF52 chip is much more power efficient than the ESP32 chip and easier to update via UF2 bootloader, but is only equipped with Bluetooth (no Wi-Fi). Ideal for battery-powered and solar deployments.
 
 ### Partner Hardware
 
@@ -113,7 +123,13 @@ The nRF52 chip is much more power efficient than the ESP32 chip and easier to up
 
 <div style={{ clear: "both" }} />
 
-### Backer Hardware
+<DeviceImage device="heltec-t096.svg" float="right" size="xs" />
+
+#### HELTEC®
+
+[Mesh Node T096](/docs/hardware/devices/heltec-automation/mesh-node/?heltec=t096) — Ultra-low-power nRF52840 node with color TFT display and GNSS
+
+<div style={{ clear: "both" }} />
 
 <DeviceImage device="t-echo.svg" float="right" size="sm" />
 
@@ -122,6 +138,8 @@ The nRF52 chip is much more power efficient than the ESP32 chip and easier to up
 [T-Echo](/docs/hardware/devices/lilygo/techo/) — All-in-one unit with E-Ink screen, GPS, and battery in injection-molded case
 
 <div style={{ clear: "both" }} />
+
+### Backer Hardware
 
 <DeviceImage device="muzi_r1_neo.svg" float="right" size="md" />
 
@@ -144,6 +162,35 @@ The RP2040 and RP2350 are dual-core chips developed by Raspberry Pi. Cost-effect
 ### Community Supported
 
 - Raspberry Pi Pico + Waveshare LoRa Module (Note: **Bluetooth on the Pico W is not yet supported by Meshtastic**)
+
+## STM32
+
+The STM32WL from STMicroelectronics puts an Arm Cortex-M4 and a Semtech SX126x radio on one chip &mdash; the lowest part count and power draw of any Meshtastic target, with no Wi-Fi or Bluetooth.
+
+Due to low flash memory and RAM, a number of features have been excluded from STM32WL firmware by default (specific variants may re-enable specific features).
+
+<details>
+  <summary>Features excluded from STM32WL firmware by default</summary>
+
+- ATAK/TAK forwarding
+- Codec2 audio
+- MQTT
+- Remote Hardware module
+- Waypoints
+- On-device display and menu UI
+- Input peripherals (rotary encoders, trackballs, buttons/keyboards) and buzzer
+- Power monitoring and power-metrics telemetry
+- Timezone database
+- RTTTL ringtones
+- Signed-packet authenticity policy
+
+</details>
+
+### Community Supported
+
+- [RAK3172/RAK3372 Core module](/docs/hardware/devices/community-supported/rakwireless/wisblock/?rakcore=RAK3172) — STM32WLE5 WisBlock module for embedding into custom hardware
+- [Seeed Wio-E5](/docs/hardware/devices/community-supported/seeed-studio/wio-series/seeed-wio-e5/) — STM32WLE5 wireless module, mini dev board, and dev kit
+- [STMicroelectronics Nucleo-WL55JC](/docs/hardware/devices/community-supported/stmicroelectronics/nucleo-wl55jc) — Official STM32WL evaluation board with onboard ST-LINK
 
 :::info
 
@@ -190,7 +237,7 @@ If you require serial drivers installed on your computer, please choose one of t
         className={'button button--outline button--lg cta--button'}
         to={'/docs/getting-started/serial-drivers/nrf52'}
       >
-        Install nRF52/RP2040/RP2350 Drivers
+        Install nRF52/<wbr />RP2040/<wbr />RP2350 Drivers
       </Link>
     </div>
   </div>
@@ -211,12 +258,21 @@ After completing the previous steps, you can now flash the Meshtastic firmware o
       </Link>
     </div>
 
-  <div className="split-item">
+    <div className="split-item">
       <Link
         className={"button button--outline button--lg cta--button"}
         to={"/docs/getting-started/flashing-firmware/nrf52/"}
       >
-        Flash nRF52/RP2040/RP2350 Firmware
+        Flash nRF52/<wbr />RP2040/<wbr />RP2350 Firmware
+      </Link>
+    </div>
+
+    <div className="split-item">
+      <Link
+        className={"button button--outline button--lg cta--button"}
+        to={"/docs/getting-started/flashing-firmware/stm32/"}
+      >
+        Flash STM32 Firmware
       </Link>
     </div>
   </div>

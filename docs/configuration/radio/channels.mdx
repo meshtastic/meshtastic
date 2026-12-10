@@ -63,9 +63,11 @@ While you can have a different PRIMARY channel and communicate over SECONDARY ch
 To ensure devices with different PRIMARY channel name transmit on the same frequency, you must explicitly set the LoRa frequency slot.
 :::
 
+Unless the frequency slot is set explicitly, renaming the PRIMARY channel moves a node off the frequency slot the rest of its area is using. Keeping private groups on SECONDARY channels avoids that, as covered in [Joining your local mesh](/docs/getting-started/joining-your-local-mesh).
+
 ## Channel Settings Values
 
-The Channel Settings options are: Name, PSK, Downlink Enabled, Uplink Enabled and Mute. Channel settings are embedded in the `Channel` protobuf as a `ChannelSettings` protobuf and sent as an admin message.
+The Channel Settings options are: Name, PSK, Use AEAD, Downlink Enabled, Uplink Enabled, and Mute. Channel settings are embedded in the `Channel` protobuf as a `ChannelSettings` protobuf and sent as an admin message.
 
 ### Name
 
@@ -74,7 +76,7 @@ A short identifier for the channel. _(< 12 bytes)_
 | Reserved Name  |                                                                                                                 Purpose                                                                                                                  |
 | :------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
 | `""` (default) |                                                                               If left empty on the Primary channel, this designates the `default` channel.                                                                               |
-|    `admin`     | On Secondary channels, the name `admin` (case-sensitive) designates the `admin` channel used to administer nodes over the mesh. Note that this is a Legacy feature, see [Remote Admin](docs/configuration/remote-admin.mdx) for details. |
+|    `admin`     | On Secondary channels, the name `admin`, in any letter case, designates the `admin` channel used to administer nodes over the mesh. It works only when [Admin Channel Enabled](/docs/configuration/radio/security/#admin-channel-enabled) is on. Note that this is a Legacy feature, see [Remote Admin](/docs/configuration/remote-admin/) for details. |
 
 :::note
 
@@ -95,6 +97,12 @@ Must be either 0 bytes (no crypto), 16 bytes (AES128), or 32 bytes (AES256).
 Matching PSKs are required in order to communicate on the same channel with other devices. Example: If your device is using a channel with the default PSK of `AQ==` the device you are attempting to communicate with must also have a matching channel with the same PSK.
 
 :::
+
+### Use AEAD
+
+On firmware 2.8.1 and later, `use_aead` switches the channel from AES-CTR to authenticated encryption, AES-CCM. Each packet carries a 12-byte tag, and nodes reject any packet that was altered or forged by someone without the key.
+
+Every node on the channel must turn it on. Nodes with it on and nodes with it off can't read each other's messages on that channel, even with the same name and PSK. The setting needs a PSK, is experimental, and is off by default.
 
 ### Downlink Enabled
 
@@ -135,6 +143,7 @@ The `position_precision` value is an integer between 0 and 32:
 
 - A value of 0 means that location data is never sent over the given channel.
 - A value of 32 means that location data is sent with full precision.
+- On a channel whose key is public, which means no key, the default key, or any single-byte key, the firmware limits precision to 15 bits.
 - Values in between indicate the number of bits of precision to be sent, which correspond to a position precision from the table below.
 - The public MQTT server [filters out precise positions](https://meshtastic.org/docs/software/integrations/mqtt/#location-precision-filtering).
 
@@ -182,7 +191,7 @@ The client applications have implemented different levels of precision giving th
 
 <TabItem value="android">
 
-#### Android
+### Android
 
 :::info
 All Channel config options are available for Android.
@@ -196,7 +205,7 @@ All Channel config options are available for Android.
 
 <TabItem value="apple">
 
-#### Apple
+### Apple
 
 :::info
 
@@ -208,7 +217,7 @@ A channel editor is available on the iOS, iPadOS and macOS applications at Setti
 
 <TabItem value="cli">
 
-#### CLI
+### CLI
 
 :::info
 All Channel config options are available in the python CLI. Example commands are below:
@@ -224,7 +233,7 @@ meshtastic --ch-set name "My Channel" --ch-set psk random --ch-set uplink_enable
 
 :::
 
-##### Name
+#### Name
 
 ```shell title="Set channel name for the PRIMARY channel"
 # without spaces
@@ -233,7 +242,7 @@ meshtastic --ch-set name MyChannel --ch-index 0
 meshtastic --ch-set name "My Channel" --ch-index 0
 ```
 
-##### PSK
+#### PSK
 
 If you use Meshtastic for exchanging messages you don't want other people to see, `random` is the setting you should use. Selecting `default` or any of the `simple` values from the following table will use publicly known encryption keys. They're shipped with Meshtastic source code and thus, anyone can listen to messages encrypted by them. They're great for testing and public channels.
 
@@ -272,7 +281,7 @@ Use this to copy and paste the `base64` encoded (single channel) key from the me
 meshtastic --ch-set psk none --ch-index 0
 ```
 
-##### Uplink / Downlink
+#### Uplink / Downlink
 
 For configuring gateways, please see [MQTT](/docs/configuration/module/mqtt)
 
@@ -306,7 +315,7 @@ meshtastic --ch-set module_settings.position_precision 32 --ch-index 1
 
 <TabItem value="web">
 
-#### Web
+### Web
 
 :::info
 All Channel config options are available in the Web UI.
