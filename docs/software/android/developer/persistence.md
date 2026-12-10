@@ -1,7 +1,7 @@
 ---
 title: Persistence
 sidebar_position: 6
-last_updated: 2026-10-21
+last_updated: 2026-11-20
 description: The app's three persistence layers — Room, DataStore, and core:prefs — and when a contributor should use each.
 parent: Developer Guide
 ---
@@ -24,11 +24,12 @@ The primary structured data store:
 ### Key Points
 
 - Uses Room KMP for cross-platform compatibility
-- Migrations managed through Room's built-in migration system
+- Schema changes use Room auto-migrations, plus manual `Migration`s (registered in `MeshtasticDatabase.configureCommon`) where an auto-migration would copy a large table, as with the `MeshLog` indexes added in version 68
 - DAO interfaces live in `core:database`
 - Repository layer in `core:repository` provides the public API
 - Full-text message search is backed by an FTS5 content table (`PacketFts`) over `Packet`, kept in sync by Room-managed triggers
 - `DatabaseManager` keeps one Room database per connected device, with LRU eviction
+- A file database keeps Room's default connection pool: one writer and several readers in WAL, so the query an observed Flow re-runs after a write reads beside the next write. A guarded Flow that produces no first emission in time throws a `DbFlowStalledException`, which `DatabaseManager` recovers by replacing the pool. In-memory test databases use a single connection
 - `DatabaseBackupService` exports a device's database to a file the user picks, and stages a validated restore that replaces the database the next time it opens; a restore is never applied to an open database. `DatabaseBackup.SCHEMA_VERSION` must equal the `@Database` version, and a `jvmTest` checks that
 
 ### What's Stored in Room
@@ -57,6 +58,8 @@ The primary structured data store:
 | `MaintenanceUf2CacheEntity` | Single-row cache of the maintenance-UF2 manifest (`/resource/maintenanceUf2`), stored as one serialized envelope |
 | `MqttRootsCacheEntity` | Single-row cache of the MQTT root directory the topic finder places a user with (`/resource/mqttRoots`), stored as one serialized envelope |
 | `MergeMarkerEntity` | Marks a completed `DatabaseMerger` merge so a re-run on the next connection skips it instead of duplicating rows |
+| `SignalSurveySessionEntity` | One signal survey session |
+| `SignalSampleEntity` | One signal survey reading, deleted with its session |
 
 > ℹ️ **Note:** Waypoints are stored within the `Packet` entity (the `port_num` field distinguishes packet types), alongside a `channel` index recording which channel each packet used. Telemetry isn't a `Packet`: `MeshLogRepository.getTelemetryFrom` reads it from `MeshLog`. Channel *configuration* (names and LoRa settings) lives separately, in `ChannelSetEntity`.
 
