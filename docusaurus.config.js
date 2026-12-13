@@ -2,7 +2,7 @@ require("dotenv").config();
 
 import path from "node:path";
 import remarkDefList from "remark-deflist";
-import glossaryPlugin from "docusaurus-plugin-glossary";
+import { remarkPlugin as glossaryRemarkPlugin } from "docusaurus-plugin-glossary";
 const remarkBaseUrlAssets = require("./src/remark/base-url-assets.js");
 
 // Terms link and show a definition on hover. Acronym expansion stays off: it
@@ -33,6 +33,9 @@ const config = {
   organizationName: "meshtastic",
   projectName: "meshtastic",
   themeConfig: /** @type {import('@docusaurus/preset-classic').ThemeConfig} */ {
+    // Default social preview for every page. Docusaurus resolves this against
+    // `url` above, so the emitted og:image is absolute, which Open Graph requires.
+    image: "design/web/social-preview-1200x630.png",
     respectPrefersColorScheme: true,
     docs: {
       sidebar: {
@@ -176,7 +179,7 @@ const config = {
             remarkDefList,
             [remarkBaseUrlAssets, { baseUrl }],
             [
-              glossaryPlugin.remarkPlugin,
+              glossaryRemarkPlugin,
               { glossaryPath, routePath: glossaryRoutePath, siteDir: __dirname },
             ],
           ],
@@ -222,6 +225,9 @@ const config = {
     },
   },
   themes: ["@docusaurus/theme-mermaid"],
+  // Opens the owning tab before scrolling, so table-of-contents links to a
+  // heading inside a closed <TabItem> work. See the file for why.
+  clientModules: [require.resolve("./src/clientModules/tabAnchors.js")],
   future: {
     faster: true,
     v4: {

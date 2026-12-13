@@ -8,9 +8,7 @@ parent: User Guide
 
 # User Guide
 
-Documentation for using the Meshtastic Android and Desktop app.
-
----
+Documentation for using the Meshtastic Android, Desktop and web app.
 
 ## What's New in the Docs
 
@@ -20,17 +18,21 @@ Documentation for using the Meshtastic Android and Desktop app.
 Keep the last 5–8 entries and archive older ones by removing them.
 -->
 
-**July 2026** — [Discovery](discovery.md) — New Mesh Beacon: broadcast invitations to your mesh and receive Mesh invitations from others, with one-tap join or a preset-seeded Discovery scan.
+**November 2026** — [Home Screen Widget](widget.md) — A Telemetry widget shows one node's environment, air quality and power readings as tiles.
 
-**July 2026** — [Settings — Radio & User](settings-radio-user.md) — Security config now offers encrypted on-device key backup/restore and a packet-authenticity Protection Level (Strict / Balanced / Compatible).
+**November 2026** — [MQTT](mqtt.md) — A root topic can use letters in any script, and the field names the rules that would make the node reject one.
 
-**July 2026** — [MQTT](mqtt.md) — Documented the "MQTT proxy on this phone" toggle: see whether your phone is relaying MQTT for the node and cut it off immediately.
+**November 2026** — [Connections](connections.md) — A connect code can be scanned from the **Connect** tab or read from an NFC tag, and a PIN with a leading zero is ignored.
 
-**July 2026** — [Map & Waypoints](map-and-waypoints.md) — Waypoints can now define a geofence: get notified when nodes enter or leave an area. Creator-only by default, with a per-geofence opt-in for others.
+**November 2026** — [Connections](connections.md) — A node with no region opens a guided setup for its region, preset, name, and nearby meshes.
 
-**July 2026** — [Map & Waypoints](map-and-waypoints.md) — Map Layers (import your own `.kml`/`.kmz`/GeoJSON overlays) and Site Planner (RF coverage estimation) are now available on F-Droid, not just Google Play.
+**November 2026** — [Firmware Updates](firmware.md) — The firmware screen shows the nRF52 bootloader version a node reports, and an outdated bootloader can be upgraded over Bluetooth.
 
-**July 2026** — [Nodes](nodes.md) — Added a "Nodes per Hop" histogram showing how many nodes sit at each hop distance, filterable to a last-heard time window.
+**November 2026** — [Messages & Channels](messages-and-channels.md) — **Share Channels** offers Replace or Add on the code itself, and an Add import shows how many channel slots are in use.
+
+**November 2026** — [Node Metrics](node-metrics.md) — A traceroute request reads **Waiting for response**, **No Response**, or **Rate limited**, MQTT hops are marked, and environment readings chart one unit per chart.
+
+**November 2026** — [Map & Waypoints](map-and-waypoints.md) — On an Android XR headset, a 3D terrain table shows the mesh with base map, contours, buildings, and links.
 
 <!-- WHATS_NEW_END -->
 
