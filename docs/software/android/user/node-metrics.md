@@ -1,7 +1,7 @@
 ---
 title: Node Metrics
 sidebar_position: 5
-last_updated: 2026-09-28
+last_updated: 2026-11-20
 description: Telemetry dashboards for each mesh node — device health, environment sensors, air quality, signal quality, power, traceroute, and position history.
 parent: User Guide
 ---
@@ -53,11 +53,23 @@ Environmental sensor data (requires compatible hardware):
 | Gas Resistance | BME680 |
 | IAQ (Air Quality) | BME680 |
 
-Environment metrics are charted over time — temperature, humidity, and pressure each get their own line chart with the measurement unit displayed on the Y axis.
+Environment metrics are charted over time, one chart per unit, stacked: temperature, humidity, pressure, and each other reading the node reports get their own chart with the unit on the Y axis. Humidity and soil moisture run from 0 to 100%. A unit with no data gets no chart.
 
-The BME680 **IAQ (Indoor Air Quality)** index is a single 0–500+ value derived from gas resistance, shown against a color-coded scale from *Excellent* to *Dangerously Polluted*:
+The BME680 **IAQ (Indoor Air Quality)** index is a single 0–500+ value derived from gas resistance, shown against a seven-band scale. Each band has a color and a label:
 
-![IAQ index scale from Excellent to Dangerously Polluted](/img/android/docs/node-metrics_iaq_scale.webp)
+| IAQ | Label |
+|-----|-------|
+| 0–50 | Excellent |
+| 51–100 | Good |
+| 101–150 | Lightly Polluted |
+| 151–200 | Moderately Polluted |
+| 201–250 | Heavily Polluted |
+| 251–350 | Severely Polluted |
+| 351 and up | Extremely Polluted |
+
+On a node's detail screen the **IAQ** tile shows the value with its band label, such as **120 (Lightly Polluted)**, in the band's color.
+
+![IAQ legend listing the seven bands with their colors](/img/android/docs/node-metrics_iaq_scale.webp)
 
 > 💡 **Tip:** Environment metrics require a sensor connected to the remote node. Not all nodes report environmental data. See [Telemetry & Sensors](telemetry-and-sensors.md) for a full list of supported sensors.
 
@@ -87,14 +99,14 @@ CO₂ readings are color-coded by severity so you can read air quality at a glan
 
 ![Air quality readings with color-coded CO₂ severity](/img/android/docs/node-metrics_air_quality.webp)
 
-An air-quality log/metrics button appears on the node detail screen **only when the node has reported air-quality telemetry**. From the Air Quality view you can:
+The **Air-Quality Metrics** row is always listed on the node detail screen; its chart button appears once the node has reported air-quality telemetry. From the Air Quality view you can:
 
-- Select a **time frame** for the charts.
+- Select a **time frame** for the charts. Particulate readings share one axis scaled so zero readings stay visible, and CO₂ has its own axis on the right so it can't flatten them.
 - Filter with **metric chips** — only metrics that have data are shown.
 - **Refresh / request** the latest air-quality telemetry.
 - **Export to CSV** for analysis in a spreadsheet.
 
-> 💡 **Tip:** Air Quality metrics require a compatible air-quality sensor on the remote node. See [Telemetry & Sensors](telemetry-and-sensors.md) for supported hardware.
+See [Telemetry & Sensors](telemetry-and-sensors.md) for supported air-quality hardware.
 
 ## Signal Quality
 
@@ -105,11 +117,10 @@ Radio signal quality information:
 | SNR | Signal-to-Noise Ratio (higher is better) |
 | RSSI | Received Signal Strength Indicator (closer to 0 is better) |
 | Noise Floor | Local background RF noise in dBm (more negative is quieter) |
-| Hop Count | Number of mesh hops for last message |
 
 ### Signal Quality Reference
 
-Signal quality is rated from **SNR relative to the active LoRa modem preset's demodulation floor**, not from fixed thresholds — a given SNR means different things on different presets (e.g. −15 dB is fine on LongSlow but unusable on ShortFast). When RSSI and a noise-floor reading are both available, the app also rates their difference against the preset limit and uses the worse rating. Otherwise, RSSI is display-only. In the table, *limit* is the preset's SNR limit.
+Signal quality is rated from **SNR relative to the active LoRa modem preset's demodulation floor**, not from fixed thresholds — a given SNR means different things on different presets (for example, −16 dB rates Good on Long Fast but None on Short Fast). When RSSI and a noise-floor reading are both available, the app also rates their difference against the preset limit and uses the worse rating. Otherwise, RSSI is display-only. In the table, *limit* is the preset's SNR limit.
 
 | Quality | Criteria |
 |---------|----------|
@@ -120,9 +131,9 @@ Signal quality is rated from **SNR relative to the active LoRa modem preset's de
 
 See [Understanding the Signal Meter](signal-meter.md) for the full explanation.
 
-Local Stats from your connected radio are also shown in Signal Quality when available. These logs include noise floor, traffic counters, relay counters, online node counts, and radio uptime. The noise floor chart uses a dashed reference line at -85 dBm to help identify a busy RF environment.
+Local Stats from your connected node are also shown in Signal Quality when available. These logs include noise floor, traffic counters, relay counters, online node counts, and uptime. The noise floor chart uses a dashed reference line at −85 dBm to help identify a busy RF environment.
 
-- **Request** — ask the connected radio for a fresh Local Stats telemetry report
+- **Request** — ask the connected node for a fresh Local Stats telemetry report
 - **Clear** — remove Local Stats logs for that node
 - **Save** — export the visible Local Stats history as CSV
 
@@ -135,33 +146,45 @@ Power management telemetry (requires INA sensor or compatible hardware):
 | Voltage | Per-channel voltage reading |
 | Current | Per-channel draw, in milliamps |
 
-The node detail screen shows cards for channels 1 to 3. Use the chart button on the **Power Metrics** row to open the chart screen, which lists a chip for every channel that reported data — up to eight — and charts the one you select. Use the label field under the chips to give a channel a name of your own, such as Solar or Battery. The app does not derive a wattage figure from voltage and current.
+The node detail screen shows a card for every channel that reported data, up to eight, under the name you gave the channel or **Channel** *N*. A channel that reported only voltage or only current shows only that reading. The chart button on the **Power Metrics** row opens the chart screen. It lists a chip for every channel that reported data, up to eight, and charts the one you select. Use the label field under the chips to give a channel a name of your own, such as Solar or Battery. The app does not derive a wattage figure from voltage and current.
 
 ## Traceroute
 
 Traceroute shows the path a message takes through the mesh:
 
-1. From the node detail screen's **Telemetry** section, tap the refresh button on the **Traceroute** row. You cannot traceroute your own node, and the button accepts one request every 30 seconds.
-2. The app sends a traceroute request to the target node.
+1. From the node detail screen's **Telemetry** section, tap the refresh button on the **Traceroute** row. You cannot traceroute your own node. The app sends at most one traceroute every 30 seconds, to any node, and **Trace Route** in the node list's touch & hold menu shares that cooldown.
+2. The app sends a traceroute request to the target node. The request reads **Waiting for response** in the history until it settles.
 3. Results show each hop with its SNR.
+
+The ring on the traceroute button shows the seconds left until the next request is allowed, and the node list's **Trace Route** reads **Trace Route in** *N* **s** over the same wait.
 
 ### Reading Traceroute Results
 
-A traceroute is a round trip, so each saved result carries a hop count in each direction, **Forward Hops** and **Return Hops**, plus the **Round Trip** time in seconds. A result marked **Direct** reached the target with no relay in between. Tap a result to read the route traced toward the destination and the route traced back to you, with the SNR of every hop. That view offers **View on map**, which draws the same path, as long as the start and destination nodes have both shared a position.
+A traceroute is a round trip, so each saved result carries a hop count in each direction, **Forward Hops** and **Return Hops**, plus the **Round Trip** time in seconds. A result marked **Direct** reached the target with no relay in between. Tap a result to read the route traced toward the destination and the route traced back to you, with the SNR of every hop. That view offers **View on map**, which draws the same path with the route toward the destination solid and the route back to you dashed, as long as the start and destination nodes have both shared a position.
 
-A result marked **No Response** means the target never answered. It may be out of range, asleep, or configured not to reply. Wait for the 30-second cooldown to clear and try again; if it keeps failing, send a direct message first to confirm the node is reachable at all.
+A relay that didn't record itself in the route shows as **Unknown hop**, and a relay your node has no record of shows as its node ID, such as `!a1b2c3d4`. A hop whose node was last heard over MQTT is marked `(MQTT)`.
+
+The history also keeps traceroutes this app didn't request:
+
+- **Observed** marks a response from this node to a request made elsewhere, such as one started from your node's own screen. It has hop counts but no round-trip time, and its points on the chart are hollow rings.
+- **Traced by** *node* marks a traceroute that node ran to yours. It shows the inbound route with the SNR of each hop, but no return route, no round-trip time, and no map, and it stays off the chart.
+
+A result marked **No Response** means the target didn't answer within two minutes, or the mesh reported that the request couldn't be delivered. The target may be out of range, asleep, or configured not to reply. Wait for the 30-second cooldown to clear and try again; if it keeps failing, send a direct message first to confirm the node is reachable at all.
+
+A result marked **Rate limited** means your node refused the request because it sends one traceroute every 30 seconds. Wait for the cooldown and try again.
 
 ## Position Log
 
-Historical position data for nodes that share their location:
-- GPS coordinates
-- Altitude
-- Speed (if moving)
-- Timestamp for each position report
+The chart button on the **Position** row opens the node's position history: its track on a map, and a list of every position report with latitude, longitude, satellites in view, altitude, speed, heading, and timestamp. From the app bar you can:
+
+- **Export GPX** to save the track as a GPX file. Reports without a GPS fix are left out.
+- Save the list as CSV.
+- **Clear** the recorded track, after a confirmation. This can't be undone.
+- Ask a remote node for a fresh position.
 
 ## Neighbor Info
 
-Shows which nodes a given node can directly hear, useful for understanding mesh topology.
+Shows which nodes a given node can directly hear, useful for understanding mesh topology. The **Neighbor Info** row appears once that node's neighbor list has reached the app, or while the module is on for your connected node. Its log charts the neighbor count and mean SNR of each report, and lists each report and each request that got no answer. See [Local Mesh Discovery](discovery.md#neighbor-info) for turning the module on.
 
 ## Host Metrics
 
