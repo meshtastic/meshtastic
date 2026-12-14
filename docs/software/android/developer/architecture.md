@@ -1,26 +1,26 @@
 ---
 title: Architecture
 sidebar_position: 1
-last_updated: 2026-10-21
-description: How the Android and Desktop apps split into androidApp/desktopApp, feature modules, and core modules, and how radio control and navigation are layered across them.
+last_updated: 2026-11-20
+description: How the Android, Desktop and web apps split into androidApp/desktopApp/webApp, feature modules, and core modules, and how radio control and navigation are layered across them.
 parent: Developer Guide
 ---
 
 # Architecture
 
-The Meshtastic Android and Desktop apps follow a modular Kotlin Multiplatform (KMP) architecture with clear layer boundaries. iOS is a compile-only validation target; no iOS app ships.
+The Meshtastic Android, Desktop and web apps follow a modular Kotlin Multiplatform (KMP) architecture with clear layer boundaries. iOS is a compile-only validation target; no iOS app ships.
 
 ## Layer Overview
 
 ```text
 ┌─────────────────────────────────────────────┐
-│          androidApp / desktopApp            │  Platform entry points
+│      androidApp / desktopApp / webApp        │  Platform entry points
 ├─────────────────────────────────────────────┤
 │              feature/* modules               │  UI + Business Logic
 ├─────────────────────────────────────────────┤
 │                core/* modules                │  Shared infrastructure
 ├─────────────────────────────────────────────┤
-│           Platform (Android/JVM/iOS)         │  OS-specific bindings
+│       Platform (Android/JVM/wasm/iOS)        │  OS-specific bindings
 └─────────────────────────────────────────────┘
 ```
 
@@ -42,6 +42,21 @@ The Desktop (Linux/macOS/Windows) entry point:
 - Platform stubs for Android-only capabilities
 - `DesktopRadioTransportFactory`, which wires up the transports. The transports themselves are shared code in `core:network`: BLE built on `core:ble`'s primitives, TCP, and the jSerialComm-based `SerialTransport` in `core:network`'s `jvmMain`
 
+### `webApp/` — Web Application
+
+The browser (Kotlin/Wasm) entry point, opt-in with `-Pmeshtastic.web=true`; see `webApp/README.md`:
+- `ComposeViewport` into `index.html`'s `webApp` element, with a service worker (`sw.js`) for notifications and offline reloads and a PWA manifest
+- Web-specific DI (`WebKoinModule`, whose `includes` mirror `DesktopKoinModule`'s)
+- The Room database on SQLite's OPFS SAH pool, held by one tab at a time
+- `WasmJsRadioTransportFactory` in `core:network`'s `wasmJsMain`: BLE through Kable over Web Bluetooth, Web Serial, and WebSocket; no raw TCP
+
+### `appShell/` — Shared Main Screen
+
+The screen the Android, desktop and web hosts all show:
+- `MeshtasticMainScreen`: the app shell, navigation suite and `MeshtasticNavDisplay` over `sharedNavGraph`, which registers every feature's graphs
+- A host passes only what is its own: visible tabs, window insets, a fallback for an unknown key
+- `mapGraph` is an `expect` with an empty web actual, since the map has no web target
+
 ### `feature/*` — Feature Modules
 
 Each `feature/` module owns a vertical slice of functionality:
@@ -50,7 +65,7 @@ Each `feature/` module owns a vertical slice of functionality:
 |--------|---------------|
 | `feature:intro` | Onboarding/welcome flow |
 | `feature:messaging` | Messages, channels, contacts, quick chat |
-| `feature:connections` | Bluetooth/USB/TCP connection management |
+| `feature:connections` | Bluetooth/USB/TCP/WebSocket connection management |
 | `feature:map` | Map display, waypoints — shared state, policy and the waypoint editor |
 | `feature:map-maplibre` | MapLibre map surfaces — used by the `fdroid` flavor and Desktop; the `google` flavor uses Google Maps instead. Tile-source definitions and the custom-source editor are in `feature:map`, so both renderers share them |
 | `feature:map-terrain` | Offline terrain: elevation decode, hillshade shading and contour lines, shared by both map flavors |
@@ -61,13 +76,14 @@ Each `feature/` module owns a vertical slice of functionality:
 | `feature:docs` | In-app documentation browser |
 | `feature:wifi-provision` | Wi-Fi provisioning |
 | `feature:widget` | Android home screen widgets (an Android library, not KMP) |
+| `feature:xr` | Android XR spatial shell: Full Space and an orbiter on a headset (an Android library, not KMP; google flavor only) |
 | `feature:discovery` | Mesh network discovery |
 
 Feature modules:
-- Use the `meshtastic.kmp.feature` convention plugin, except `feature:widget`, which applies `meshtastic.android.library`
+- Use the `meshtastic.kmp.feature` convention plugin, except `feature:widget` and `feature:xr`, which apply `meshtastic.android.library`
 - Depend on `core` modules, not on other `feature` modules. The two exceptions are `feature:map-maplibre` and `feature:coverage`, which both build on `feature:map` and `feature:map-terrain`
 - Own their navigation entries and DI registrations
-- Contain platform-specific implementations in `androidMain`/`jvmMain`/`iosMain`
+- Contain platform-specific implementations in `androidMain`/`jvmMain`/`iosMain`, and `wasmJsMain` where the module has a web target
 
 ### `core/*` — Core Modules
 
@@ -125,6 +141,9 @@ src/
 ├── jvmMain/            ← Desktop JVM-specific
 ├── jvmAndroidMain/     ← Shared by Android and desktop JVM
 ├── iosMain/            ← iOS-specific
+├── wasmJsMain/         ← Browser-specific
+├── nonWebMain/         ← Shared by every target except wasmJs (`nonWebTest/` holds its tests)
+├── nonAndroidMain/     ← Shared by every target except Android
 ├── nativeMain/         ← Kotlin/Native code, built for the one iOS target (iosSimulatorArm64)
 ├── jvmTest/            ← Desktop test host
 ├── androidHostTest/    ← Android host (JVM) unit tests
@@ -133,7 +152,9 @@ src/
 
 `jvmAndroidMain` exists only in modules that apply `meshtastic.kmp.jvm.android`. `nativeMain`,
 `androidHostTest` (modules that call `withHostTest`) and `androidDeviceTest` exist only in the
-modules that need them.
+modules that need them. `wasmJsMain`, `nonWebMain` and `nonAndroidMain` exist only in modules that apply
+`meshtastic.kmp.web`, and the wasmJs target itself is registered only with `-Pmeshtastic.web=true`
+(`webApp/README.md`).
 
 **Golden Rules:**
 - No `android.*` imports in `commonMain`

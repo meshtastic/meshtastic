@@ -8,7 +8,7 @@ parent: User Guide
 
 # User Guide
 
-Documentation for using the Meshtastic Android and Desktop app.
+Documentation for using the Meshtastic Android, Desktop and web app.
 
 ## What's New in the Docs
 
@@ -18,21 +18,21 @@ Documentation for using the Meshtastic Android and Desktop app.
 Keep the last 5–8 entries and archive older ones by removing them.
 -->
 
-**October 2026** — [Firmware Updates](firmware.md) — What the Meshtastic nRF52 Bootloader does while the update drive is up, and where a node waits after a dropped Bluetooth update.
+**November 2026** — [Home Screen Widget](widget.md) — A Telemetry widget shows one node's environment, air quality and power readings as tiles.
 
-**October 2026** — [Settings — Radio & User](settings-radio-user.md) — Each configuration screen has its own section, settings use the app's exact labels, and every table lists the default value.
+**November 2026** — [MQTT](mqtt.md) — A root topic can use letters in any script, and the field names the rules that would make the node reject one.
 
-**October 2026** — [Firmware Updates](firmware.md) — A node on firmware from 2.3.15 up to 2.5.14 stays connected behind a required-update screen, and the Connect tab flags a newer stable release.
+**November 2026** — [Connections](connections.md) — A connect code can be scanned from the **Connect** tab or read from an NFC tag, and a PIN with a leading zero is ignored.
 
-**October 2026** — [Messages & Channels](messages-and-channels.md) — A failed message can be resent in place, and on firmware 2.8.1 or newer a direct message can show **Delivered to recipient · proven**.
+**November 2026** — [Connections](connections.md) — A node with no region opens a guided setup for its region, preset, name, and nearby meshes.
 
-**October 2026** — [Desktop App](desktop.md) — Site Planner computes coverage inside the app and adds it to the map as a layer.
+**November 2026** — [Firmware Updates](firmware.md) — The firmware screen shows the nRF52 bootloader version a node reports, and an outdated bootloader can be upgraded over Bluetooth.
 
-**October 2026** — [Map & Waypoints](map-and-waypoints.md) — The AR mesh view draws nodes and waypoints over the phone's camera and turns you toward the one you are finding.
+**November 2026** — [Messages & Channels](messages-and-channels.md) — **Share Channels** offers Replace or Add on the code itself, and an Add import shows how many channel slots are in use.
 
-**September 2026** — [Notifications](notifications.md) — A page that lists every notification category, what each opens when tapped, when a message stays quiet, and what a message notification lets you do from the shade or a watch.
+**November 2026** — [Node Metrics](node-metrics.md) — A traceroute request reads **Waiting for response**, **No Response**, or **Rate limited**, MQTT hops are marked, and environment readings chart one unit per chart.
 
-**September 2026** — [Nodes](nodes.md) — On firmware 2.8.1 or newer, nodes your node has not heard since its LoRa settings changed carry an orange marker, a **Hide unheard nodes** filter, and a banner whose **Remove** action deletes them after you confirm.
+**November 2026** — [Map & Waypoints](map-and-waypoints.md) — On an Android XR headset, a 3D terrain table shows the mesh with base map, contours, buildings, and links.
 
 <!-- WHATS_NEW_END -->
 

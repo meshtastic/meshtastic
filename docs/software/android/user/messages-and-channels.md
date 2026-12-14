@@ -1,7 +1,7 @@
 ---
 title: Messages & Channels
 sidebar_position: 3
-last_updated: 2026-10-21
+last_updated: 2026-11-23
 description: Send and receive messages, manage channels, configure encryption, search conversations, and use quick chat, reactions, and message actions.
 parent: User Guide
 ---
@@ -41,9 +41,25 @@ Key length alone does not change the icon: a 128-bit key and a 256-bit key both 
 4. Set the channel name and the **PSK**, and choose whether the channel uses MQTT uplink and downlink. Naming a new channel generates a fresh 256-bit key for you; the refresh icon beside **PSK** generates another one.
 5. Tap **Save** to close the editor. The change is still only on your phone.
 6. Tap **Send** at the bottom of the channel list to write the changes to the node. **Cancel**, or leaving the screen without tapping **Send**, throws them away.
-7. Optional: share the channel URL or QR code with the people who need access.
+7. Optional: share the channels with the people who need access — see [Sharing and importing channels](#sharing-and-importing-channels).
 
-Tapping an existing channel opens the same editor, where you can change the name, the PSK, MQTT uplink and downlink, and position precision. Every edit on this screen — adding, editing, deleting, or dragging a channel into a new order — waits on **Send** the same way.
+Tapping an existing channel opens the same editor, where you can change the name, the PSK, MQTT uplink and downlink, and position precision. On a channel that is not securely encrypted, **Precise location** is disabled and the precision slider stops at 15 bits. Every edit on this screen — adding, editing, deleting, or dragging a channel into a new order — waits on **Send** the same way.
+
+### Sharing and importing channels
+
+On the **Channels** screen, tap **Share Channels** to show a QR code and a link for the channels on your node. Choose what the code does on the other person's node before you hand it out:
+
+- **Replace** overwrites every channel on their node with yours and applies your LoRa settings.
+- **Add** keeps their channels and LoRa settings and appends yours.
+
+To take in someone else's channels, use the import button on the same screen: **Scan Shared Channels QR Code**, **Input Shared Channels URL**, or, on a phone with NFC, **Scan Shared Channels NFC**. The **Import channels** dialog lists the incoming channels. A code made with **Replace** opens with **Replace** selected, a code made with **Add** offers only **Add**, and the **Replace** and **Add** control only picks the mode: nothing changes on your node until you tap **Replace channels** or **Add channels**. A channel that forwards messages to or from MQTT, or shares your location, says so on its row.
+
+- **Replace** removes the channels on your node, then lists every LoRa setting that will change. Changes to sending and receiving, such as turning transmit off, come first in their own group.
+- **Add** keeps your node's channels and LoRa settings, lets you select the incoming channels you want, and shows how many channel slots are in use. If the selection doesn't fit, a line says how many new channels to uncheck. Only when your node is full can you uncheck a channel already on it to make room, and a red line then says how many of your channels will be removed. An incoming channel with the same name as one of yours but a different key is marked on its row.
+
+The title and the **Cancel** and confirm buttons stay in view while the list scrolls. If the import fails, for example because the node disconnected, a message says so with a **Retry** button. Until the app has read your node's channels, the dialog says so and neither confirm button can be tapped.
+
+A channel link shared into Meshtastic from another app, on its own, opens the same **Import channels** dialog. Any other shared text opens as a message to send.
 
 ### Archived Channels
 
@@ -62,9 +78,9 @@ To remove an archived conversation for good, swipe it left in the conversation l
 
 ## Direct Messages
 
-Direct messages (DMs) go to one specific node. When both nodes hold each other's public keys, your node encrypts the message to the other node's public key, so no one else on the mesh can read it — not even nodes that share your channel.
+Direct messages (DMs) go to one specific node. When both nodes hold each other's public keys, your node encrypts the message to the other node's public key, so no one else on the mesh can read it — not even nodes that share your channel. A licensed (Ham) node never encrypts: its direct messages go out unencrypted, readable by anyone in range, and only a licensed node accepts them.
 
-Your node must already hold the other node's public key before it can send a DM. Keys travel inside node info, which nodes broadcast periodically, so the key usually arrives on its own once you have heard from that node. Until it does, a node that has its own key pair — the default — refuses the send rather than falling back to channel encryption, and the message shows **Recipient key unavailable**.
+Unless your node is licensed, it must already hold the other node's public key before it can send a DM. Keys travel inside node info, which nodes broadcast periodically, so the key usually arrives on its own once you have heard from that node. Until it does, a node that has its own key pair — the default — refuses the send rather than falling back to channel encryption, and the message shows **Recipient key unavailable**.
 
 A public-key conversation carries an encryption icon in its top bar. A green closed lock means the direct message is protected by public-key encryption; a red crossed-out key means the node's public key changed and no longer matches the one your node stored. Tap the icon for the details. This icon describes the conversation's encryption, so it keeps the locks at every firmware version rather than showing the signed or verified badges from the node list.
 
@@ -84,10 +100,11 @@ can act on it directly:
   still there when you come back. The row shows it as `Draft: …` in place of the last message —
   an unsent draft is the thing the row is waiting on *you* for.
 - **Unread badge.** A count sits on the row until you open the conversation.
-- **Swipe right to mute** (swipe again to unmute) and **swipe left to delete**. Deleting asks
-  first; muting shows a snackbar with **Undo**.
+- **Swipe right to mute** (swipe again to unmute) and **swipe left to delete**. A swipe mutes
+  until you unmute. Deleting asks first; muting shows a snackbar with **Undo**.
 - **Touch & hold to select** one or more conversations, then use the action bar to **Pin**,
-  **Mark unread**, mute or delete them together. When every selected conversation is already
+  **Mark unread**, mute or delete them together. The action bar's mute opens **Mute notifications**,
+  where you choose **8 hours**, **1 week**, or **Always**, or **Unmute**. When every selected conversation is already
   pinned, **Pin** becomes **Unpin**. Pinned conversations carry a pin marker and rise to the top
   of **their own section**.
 - **The list is split into Channels and Direct Messages**, each with a collapsible header and each
@@ -117,7 +134,9 @@ A status label appears under **your own** outgoing messages only (incoming messa
 | Confirmed on SF++ chain | Confirmed delivered via the SF++ chain |
 | Error | Delivery failed — tap the status for the specific reason (see [Delivery Errors](#delivery-errors)) |
 
-Tap the status under a failed message, or under a direct message marked **Relayed, not confirmed by recipient**, and choose **Resend** to send it again. The message keeps its place in the conversation and its status starts over. **Resend** isn't offered for **Channel/key mismatch** or **Message is too large to send**, which a second attempt can't fix, or in an archived conversation.
+Tap the status under any message you sent to open its delivery details. For a failed message, or a direct message marked **Relayed, not confirmed by recipient**, choose **Resend** to send it again. The message keeps its place in the conversation and its status starts over. **Resend** isn't offered for **Channel/key mismatch** or **Message is too large to send**, which a second attempt can't fix, or in an archived conversation.
+
+The same dialog names the relaying node: for a channel message the node that relayed it, and for a direct message the node that relayed the acknowledgment back, such as **Ack relayed by Ridge (0x5A)**. A packet carries only the last byte of the relay's node ID, so the name is the app's best match among the nodes it knows and can be wrong. No line appears when no relay was recorded, when the acknowledgment came straight back from the recipient, or when your node got it over MQTT. An acknowledgment that crossed an MQTT bridge and then reached your node over LoRa names its last LoRa relay, if your node runs firmware 2.7.5 or later.
 
 ### Delivery Errors
 
@@ -127,7 +146,7 @@ When a message fails to deliver, the error indicator shows what went wrong:
 |-------|---------|------------|
 | No route | No path exists to the destination node | The recipient may be offline or out of mesh range. Try later or move closer. |
 | No radio interface | No radio interface available to send | Check that your node is connected and available. |
-| Failed to deliver to mesh | Retries exhausted. The same label covers three underlying causes — a relay refusing (NAK), a plain timeout, and running out of retransmits | Move closer, improve signal, or wait for conditions to improve. Tap the error for the specific cause. |
+| Failed to deliver to mesh | Retries exhausted. The same label covers three underlying causes — a relay refusing (NAK), a plain timeout, and running out of retransmits. A message a relay already acknowledged keeps **Delivered to mesh** or **Relayed, not confirmed by recipient** when its retransmits run out | Move closer, improve signal, or wait for conditions to improve. Tap the error for the specific cause. |
 | Rate limited | The mesh is throttling you for sending too fast | Wait before sending again. |
 | Not authorized | The destination refused the request | Check you have the right channel and keys for that node. |
 | Recipient needs your key | Direct-message encryption could not complete because the other node does not have your public key yet | Exchange node info — the key travels with it. Common on a first DM to a new contact. |
@@ -210,6 +229,7 @@ React to messages with emoji:
 - Reactions appear below the message bubble
 - Multiple users can react to the same message
 - React to your own messages or others' messages
+- Tap a reaction badge to see who reacted. A received reaction names the node that relayed it, and the delivery details of your own reaction name the relay the same way a sent message does
 
 ![Emoji reaction badges displayed beneath a message](/img/android/docs/messages_reaction.webp)
 
@@ -240,7 +260,11 @@ Touch & hold or double-tap a message to open the quick reaction bar, then tap **
 sheet — that is where reactions live. Beneath it, **Signed · verified** appears on a message whose
 signature your node checked against the sender's key, and **Delivery proven**, **Delivery proof
 failed**, or **Delivery proof unchecked** appears when the acknowledgment for your message carried
-a delivery proof. The message's timestamp and delivery status follow, then these actions:
+a delivery proof. The message's timestamp and delivery status follow, and for a received message
+the node that relayed it to you, such as **Relayed by Ridge (0x5A)**. No relay shows for a message
+heard directly from its sender or one your node got over MQTT. A message that crossed an MQTT bridge
+and then reached your node over LoRa shows its last LoRa relay, if your node runs firmware 2.7.5 or
+later. Then these actions:
 
 - **Reply** — quote the message in your response
 - **Copy** — copy the message text to the clipboard

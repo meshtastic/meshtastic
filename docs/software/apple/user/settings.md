@@ -52,13 +52,17 @@ The Configure picker lists live nodes from the current node database, with favor
 | Frequency Slot | Fine-tune the exact frequency within your region. |
 | Frequency Override | Use a specific frequency in MHz instead of the calculated slot. The LoRa and Licensed Operator settings show the stored frequency without rounding it. |
 
-On firmware **2.8.0 or later**, the radio tells the app which modem presets are legal in each region. When you pick a region, the Presets list narrows to the compatible set, and if your current preset isn't allowed there the app switches you to that region's default. Setting the region to **US** on a newly flashed node moves the stock **Long Fast** preset to **Long Turbo** — Long Fast's bandwidth is not US-compliant — while a deliberately chosen preset that is legal in the US is kept. Amateur (ham) bands such as the Tiny and Narrow presets are marked **licensed** — the app shows a warning, and you should enable **Licensed Operator** (and set your call sign) in **User** config before transmitting. On older firmware the full preset list is shown unchanged.
+On firmware **2.8.0 or later**, the radio tells the app which modem presets are legal in each region. When you pick a region, the Presets list narrows to the compatible set, and if your current preset isn't allowed there the app switches you to the region's recommended preset: **Long Turbo** in the US, the region's default elsewhere. Setting the region to **US** on a newly flashed node moves the stock **Long Fast** preset to **Long Turbo** — Long Fast's bandwidth is not US-compliant — while a deliberately chosen preset that is legal in the US is kept. Amateur (ham) bands such as the Tiny and Narrow presets are marked **licensed** — the app shows a warning, and you should enable **Licensed Operator** (and set your call sign) in **User** config before transmitting. On older firmware the full preset list is shown unchanged.
 
 Saving LoRa settings may reboot the radio and briefly disconnect it. If the radio reports a region from newer firmware that this app does not recognize, choose a supported region before saving.
 
 ### Channels
 
 Manage up to 8 channels (0–7). Channel 0 is the primary broadcast channel. Additional channels create isolated messaging groups with their own encryption keys.
+
+**Precise Location** is offered only on a channel with a private key. A channel anyone can decrypt shares an approximate location at most: one with no key, a 1 byte key, the default key, or a secondary channel with no key of its own under such a primary. This holds for channels added from a QR code or link too, whatever precision the link carried. Giving the primary such a key, or joining a mesh that uses one, brings secondaries with no key of their own down to approximate first.
+
+When sharing channels, the share screen can also **Print Label** on a Niimbot D110 label printer: the channel QR, the channel's name, its region and preset, and whether scanning it adds or replaces channels, on a 12 mm die-cut label. A set of several channels with their own keys can make a QR too dense to print at that size; the print sheet says so, and sharing fewer channels fixes it.
 
 When sharing channels, the share screen shows a QR code and link, and — on iPhones with NFC hardware (iOS 18 or later) — a **Write to NFC Tag** button. Hold a writable NFC tag near the top of your iPhone to save the channel link to it, replacing any content the tag already held; tapping that tag on another phone opens the same add-or-replace channels flow the QR code does.
 

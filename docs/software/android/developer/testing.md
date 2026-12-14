@@ -1,7 +1,7 @@
 ---
 title: Testing
 sidebar_position: 7
-last_updated: 2026-10-21
+last_updated: 2026-11-26
 description: Testing strategy for the Meshtastic KMP project — test categories, screenshot pipeline, baseline profiles, and CI integration.
 parent: Developer Guide
 ---
@@ -14,10 +14,13 @@ Testing strategy and practices for the Meshtastic KMP project.
 
 ### KMP unit tests (`commonTest`)
 
-Shared tests written once and run on the JVM and, in modules that declare `withHostTest`, as Android host tests. `commonTest` also compiles for iOS, but iOS test execution is disabled, so no iOS test runs:
+Shared tests written once and run on the JVM and, in modules that declare `withHostTest`, as Android host tests. `commonTest` also compiles for iOS, but iOS test execution is disabled, so no iOS test runs.
+In modules that apply `meshtastic.kmp.web`, it also runs in headless Chrome, except where a module sets `meshtasticWeb { browserTests = false }` (`feature:node`, `feature:settings`), whose wasmJs tests only compile:
 
 ```shell
 ./gradlew allTests
+# the web target: needs Isolated Projects off
+./gradlew wasmJsBrowserTest -Pmeshtastic.web=true -Dorg.gradle.isolated-projects=false
 ```
 
 - Business logic tests
@@ -60,11 +63,15 @@ Uses Android Gradle Plugin's native (layoutlib) screenshot testing framework, sp
 - **`:docs-screenshots`** — **generate-only**, *not* validated in CI. Holds doc-framed compositions whose framing is tuned for the docs site, so reframing a doc image never churns the regression gate.
 
 ```shell
-./gradlew :screenshot-tests:updateDebugScreenshotTest    # record regression goldens
-./gradlew :screenshot-tests:validateDebugScreenshotTest  # compare against goldens (CI gate)
-./gradlew :docs-screenshots:updateDebugScreenshotTest    # record doc-framed composition images
+./gradlew :screenshot-tests:updateDebugScreenshotTest -Dorg.gradle.isolated-projects=false    # record regression goldens
+./gradlew :screenshot-tests:validateDebugScreenshotTest -Dorg.gradle.isolated-projects=false  # compare against goldens (CI gate)
+./gradlew :docs-screenshots:updateDebugScreenshotTest -Dorg.gradle.isolated-projects=false    # record doc-framed composition images
 ./gradlew :screenshot-tests:copyDocsScreenshots          # copy doc images from BOTH modules into docs/assets
 ```
+
+The update and validate tasks need `-Dorg.gradle.isolated-projects=false`: the screenshot plugin fails under Isolated Projects after it has rendered. Run `copyDocsScreenshots` as its own command after the updates, because Gradle doesn't order it behind them.
+
+The images under `docs/assets/screenshots/` are copies of these references. `scripts/check-docs-screenshots.sh`, a `docs-quality.yml` gate, fails a pull request whose reference and copy differ, so a change that re-records a reference also commits what `copyDocsScreenshots` writes.
 
 Rendering runs on the host through layoutlib, so goldens recorded locally are the ones CI validates against. `validate` allows an image-difference threshold of 0.0005, set in `AndroidScreenshotConventionPlugin`, because pixel-exact comparison fails some references. See `docs/assets/screenshots/README.md` for which module a new screenshot belongs in.
 
@@ -162,5 +169,12 @@ Tests run automatically on:
 
 Each of these calls `reusable-check.yml`. The test shards compile with `-PwarningsAsErrors=true`, so a Kotlin
 warning that passes a local build fails CI unless you pass the same flag.
+
+A pull request whose changes match the `web` path filter also runs `web-check` in `pull-request.yml`:
+`wasmJsBrowserTest` and the production `:webApp` link. The merge queue never builds the web target; on `main` only `web-snapshot.yml` does, to deploy app-snapshot.meshtastic.org.
+
+On a pull request into `main`, Develocity Predictive Test Selection runs only the `jvmTest` tests it predicts the
+change can affect. Pull requests into `release/**`, the merge queue, `main` and local runs execute every test. On a
+pull request `build-desktop` runs `proguardReleaseJars` on `ubuntu-24.04` only, and `main` runs it on every OS.
 
 Single-runner jobs in `reusable-check.yml` run on the pinned Ubuntu LTS x64 label with JDK 25 and Gradle caching. Two jobs use a matrix: `test-shards` splits into `shard-core`, `shard-feature` and `shard-app`, and `build-desktop` runs across macOS, Windows and Linux x64 and arm64, on the labels its own matrix lists. Flatpak verification is its own workflow, not a job here. The pinned Ubuntu LTS arm label and the container-backed `ubuntu-slim` runners carry the lightweight jobs. `.skills/testing-ci/SKILL.md` has the four-tier rule.

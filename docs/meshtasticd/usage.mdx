@@ -78,6 +78,25 @@ Webserver:
   RootPath: /usr/share/meshtasticd/web # Root Dir of WebServer
 ```
 
+#### Serving without TLS
+
+`HTTPPort` serves the same Web client and [API](/docs/development/device/http-api/) without Transport Layer Security (TLS), over plain HTTP and WebSocket. It's off unless set, and only works alongside `Port`.
+
+```yaml
+Webserver:
+  Port: 9443
+  HTTPPort: 9080 # Plain HTTP and WebSocket, loopback only
+  HTTPBindAll: false # true listens on every interface
+```
+
+By default `HTTPPort` listens on loopback (`127.0.0.1`) only, so only clients on the same host can reach it. Traffic on this port is unencrypted and unauthenticated, and it carries channel keys and admin messages. Set `HTTPBindAll: true` only on a network you trust.
+
+When the Web client is served from another site, Chrome can ask for local network access permission the first time it connects to this port. Grant it only to sites you trust. Loopback binding does not stop a granted site, or any program on the same host, from using this unauthenticated API.
+
+### Serial module
+
+The serial module can bridge a host serial port over the mesh, set by `SerialModule.Path` in `config.yaml`. Read [serial module on meshtasticd](/docs/configuration/module/serial/#meshtasticd-linux) for setup.
+
 ### Bluetooth Support
 
 Bluetooth is currently unsupported and not functional on MeshtasticD devices.
@@ -85,6 +104,24 @@ Bluetooth is currently unsupported and not functional on MeshtasticD devices.
 ### Persistence
 
 - The persistent .proto db files of the portduino version of meshtasticd are stored under: `/var/lib/meshtasticd/.portduino/default/prefs/`.
+
+### JSON packet log
+
+meshtasticd can write the packets it decrypts to a file, one JSON object per line, in the same format as the [MQTT JSON topics](/docs/software/integrations/mqtt#json-topic). Set it in the `Logging` section of `config.yaml`:
+
+```yaml
+Logging:
+  JSONFile: /var/lib/meshtasticd/packets.json
+  JSONFilter: position # optional: log only one packet type
+```
+
+- **`JSONFile`**: the file to write. Without rotation, packets are appended to it, and meshtasticd exits at startup if it can't open it.
+- **`JSONFileRotate`**: minutes per file. Each file is named `<JSONFile>_YYYYMMDD-HHMMSS`. `0`, the default, writes one file. **With `JSONFile` set and `TraceFile` unset, any non-zero value currently makes meshtasticd exit at startup** with `JSONFile open failure`, so leave it at `0` until this is fixed.
+- **`JSONFilter`**: `textmessage`, `telemetry`, `nodeinfo`, `position`, `waypoint`, `neighborinfo`, `traceroute`, `detection`, `paxcounter`, `remotehardware`, or a port number. Leave it out to log all packet types. Packets that arrive already decoded, such as this node's own, and packets it cannot decrypt are not written, nor are packets rejected by the signature policy or dropped as event-channel coordinates.
+
+Packets with no available serializer, including `paxcounter` on meshtasticd, traceroute requests, and ports not listed above, are written with an empty `type` and no `payload`.
+
+The JSON file is used only when `TraceFile` is unset and `LogLevel` is not `trace`. Otherwise, decoded packets go to trace output instead; `JSONFilter` does not apply there, so other packet types, including text messages, can appear.
 
 ## CLI Configuration
 

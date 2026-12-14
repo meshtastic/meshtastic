@@ -1,7 +1,7 @@
 ---
 title: Nodes
 sidebar_position: 4
-last_updated: 2026-10-24
+last_updated: 2026-11-20
 description: Browse, filter, and sort mesh nodes — view details, signal quality, roles, and quick actions.
 parent: User Guide
 ---
@@ -18,6 +18,7 @@ The node list shows every node your node has heard, including:
 - **Signal quality** — SNR, RSSI, and a quality word, shown only for nodes your node heard directly. In the Complete layout a node reached through a relay shows its hop count here instead; a node heard only over MQTT shows neither
 - **Last heard** — time since last communication
 - **Distance** — estimated distance (if positions are shared)
+- **Elevation** — altitude from the node's last position, shown only when that position carries one
 - **Battery** — remote node battery level (if telemetry is enabled)
 
 ### Choosing what the list shows
@@ -81,13 +82,13 @@ Each node carries one security icon beside its name in the node list. Tap it to 
 |------|---------|-----------|
 | Person with a shield check (green) | **Verified contact** — you verified this node's key in person by exchanging contact QR codes, so its identity is confirmed. The strongest trust the list shows. Your own connected node carries it too | Any firmware version |
 | Nodes icon with a shield check (green) | **Signed node** — this node signs its broadcasts with its identity key, so its identity is consistent over time, but you haven't verified it in person. On firmware 2.8 the icon appears from the version alone, before any signed broadcast has been heard | Firmware 2.8 or newer, and any node whose signed broadcast your node has verified |
-| 🔒 Closed lock (green) | **Public Key Encryption**: a public key is on file and matches, so direct messages to this node are encrypted | Firmware before 2.8, or no reported version |
-| 🔓 Open lock (yellow) | **No public key**: no public key has been received for this node, so it can't be direct messaged. Use **Request User Info** on the node detail page to ask for one | Firmware before 2.8, or no reported version |
+| 🔒 Closed lock (green) | **Public Key Encryption**: a public key is on file and matches, so direct messages to this node are encrypted, unless your own node is licensed | Firmware before 2.8, or no reported version |
+| 🔓 Open lock (yellow) | **No public key**: no public key has been received for this node, so it can't be direct messaged unless your own node is licensed. Use **Request User Info** on the node detail page to ask for one | Firmware before 2.8, or no reported version |
 | Crossed-out key (red) | **Public key mismatch** — a different key arrived for this node after one was stored. Investigate before trusting | Any firmware version |
 
 Every node on firmware 2.8 or newer signs its broadcasts, so on that firmware the signed state is the baseline and the locks aren't shown.
 
-Direct messages always use public-key encryption, so your node needs the other node's public key before it can send one. It refuses the send rather than falling back to channel encryption. Keys arrive inside node info, which is why an open lock usually clears itself once that node is heard from properly.
+Direct messages use public-key encryption, so your node needs the other node's public key before it can send one. It refuses the send rather than falling back to channel encryption. A licensed (Ham) node needs no key: it never encrypts, so its direct messages go out unencrypted, and only a licensed node accepts them. Keys arrive inside node info, which is why an open lock usually clears itself once that node is heard from properly.
 
 A mismatch never replaces the key you already hold. The app keeps the first key it recorded and refuses the new one, as the firmware does, so a stray or hostile node info can't silently break encrypted messaging to a contact. To clear a mismatch, first confirm through another trusted channel that the key change was intentional — a factory reset causes one. Then touch & hold the node, choose **Remove**, and let the two nodes exchange keys again the next time yours hears it.
 
@@ -96,10 +97,11 @@ A mismatch never replaces the key you already hold. The app keeps the first key 
 From the node list, you can:
 - **Tap** a node to view its detail page
 - **Touch & hold** for quick actions:
-  - **Add to favorites** or **Remove from favorites**
-  - **Mute notifications** or **Unmute**, shown only once that node has reported firmware 2.7.18 or newer
   - **Message**, to open a direct message
-  - **Trace Route**, which stays disabled for 30 seconds after any traceroute request
+  - **Set display name**, to give the node a [local name](#display-names)
+  - **Add to favorites** or **Remove from favorites**
+  - **Mute notifications** or **Unmute**, shown only once your own node has reported firmware 2.7.18 or newer
+  - **Trace Route**, which reads **Trace Route in** *N* **s** and stays disabled for 30 seconds after any traceroute request
   - **Open Compass**, for a node with a position
   - **Open mesh view**, for a node with a position on a phone that supports the [AR mesh view](map-and-waypoints.md#ar-mesh-view)
   - **Ignore** or **Remove from ignored**
@@ -107,10 +109,11 @@ From the node list, you can:
 
 While a node is ignored, its favorite, message, trace route, and remove actions are disabled.
 
-Touch & hold **your own node** instead and you get one action, **Update status**, which opens the
-User settings screen with the cursor already in the Status Message field. It appears only while the
-node is connected and running firmware 2.7.20 or newer with the Status Message module included. See
-[Settings — Radio & User](settings-radio-user.md) for the field itself.
+Touch & hold **your own node** instead and you get a menu of its own, with only these actions, each shown only while the node is connected:
+
+- **Update status** opens the User settings screen with the cursor already in the Status Message field. It needs firmware 2.7.20 or newer with the Status Message module included. See [Settings — Radio & User](settings-radio-user.md) for the field itself.
+- **Edit name** opens [Settings - Radio & User](settings-radio-user.md), where you change the name your node broadcasts to everyone.
+- **Share Contact** opens the [contact dialog](#sharing-a-contact), on firmware 2.6.8 or newer.
 
 ## Sharing a contact
 
@@ -128,7 +131,7 @@ The avatar always shows the node's broadcast short name. While a display name is
 
 Display names are stored only on this device. They are never sent over the mesh or handed to another app, so QR codes, contact sharing, opening a position in a maps app, and the message, node database and GPX exports all use the node's real name. App backups do include display names, the same as notes. Removing a node also removes its display name.
 
-Your own node can have a display name too, from its **Display name** card. The **Edit name** item in your own node's long-press menu does something different: it opens [Settings - Radio & User](settings-radio-user.md), where you change the name your node broadcasts to everyone.
+Your own node can have a display name too, from its **Display name** card. The **Edit name** item in your own node's long-press menu does something different: it changes the name your node broadcasts to everyone.
 
 ## Filtering & sorting
 
@@ -144,7 +147,7 @@ The sort button at the end of the search field opens a menu with the sort option
 |--------|-------------|
 | **Hide offline nodes** | Show only nodes heard within the last 2 hours |
 | **Only show direct nodes** | Show only nodes your node heard directly over LoRa, with no relay in between. Nodes heard over MQTT are left out |
-| **Include unknown** | Show nodes that haven't sent user info yet. **On by default**, so a node heard before its info arrives stays visible; these carry a badge marking them incomplete, and can't be direct messaged until their user info brings a public key |
+| **Include unknown** | Show nodes that haven't sent user info yet. **On by default**, so a node heard before its info arrives stays visible; these carry a badge marking them incomplete, and can't be direct messaged until their user info brings a public key, unless your own node is licensed, and then only a licensed node accepts the message |
 | **Exclude infrastructure** | Hide infrastructure-role nodes (Router, Router Late, Client Base, and legacy Repeater nodes) and any node that can't be messaged, whatever its role |
 | **Exclude MQTT** | Hide nodes heard only via MQTT internet bridge |
 | **Hide unheard nodes** | Hide nodes your own node hasn't heard since its LoRa settings changed. Off by default, and it does nothing unless your node runs firmware 2.8.1 or newer |
@@ -224,6 +227,10 @@ The label always accompanies the mark, so the status is never conveyed by color 
 
 When the Meshtastic web flasher has a 3D model of the node's hardware, the device picture on the detail screen carries a 3D badge. Tap it to open the model full screen, where a drag turns it. On Google Play builds, **View in your space** places the model on a real surface at real size through ARCore, and on Android 10 and later the shutter button saves the view to Pictures/Meshtastic. F-Droid and desktop builds show the model without the AR view.
 
+The banana button (**Banana for scale**) stands a real-size banana beside the device, in the model viewer and in the AR view. The banana is 185 mm (7.3 in) tall, so it shows how big the device is. It is off each time you open the model.
+
+On an Android XR headset, the Google Play build's **View in your space** stands the model in the room beside the app, at real size. The banana comes with it when it is on. Pinch and drag the model to move it.
+
 ### Device links ("I want one")
 
 When a node's hardware is recognized, the detail view shows a collapsible **"I want one"** section linking to places to buy or learn more about that device: the vendor's product page, product variants, and regional marketplace listings (such as AliExpress, Amazon, and supported retailers), filtered to your country. Each link opens through the `msh.to` redirect service. Devices with no matching links don't show the section.
@@ -234,7 +241,7 @@ Some of these are affiliate links. Both places say so above the links: product l
 
 ### Remote shell
 
-**Open terminal**, in the node's **Administration** card, opens a shell on a Linux node running `meshtasticd` 2.8.2 or later, carried over the mesh. The node accepts it only from a node whose public key is in its **Security → Admin key** list, the same list remote administration uses. The app starts that admin session first if there isn't one, and the card's title shows whether it is active. The row can appear on any `meshtasticd` node before the app knows its firmware version; an older node refuses the shell when it opens. The terminal takes the whole window. If the node never answers, the screen says so after a minute.
+**Open terminal**, in the node's **Administration** card, opens a shell on a Linux node running `meshtasticd` 2.8.2 or later, carried over the mesh. The node accepts it only from a node whose public key is in its **Security → Admin key** list, the same list remote administration uses. The shell is off unless the node's operator turns it on, with `DMShell: true` under `Security` in its `config.yaml`. The app starts that admin session first if there isn't one, and the card's title shows whether it is active. The row can appear on any `meshtasticd` node before the app knows its firmware version; an older node refuses the shell when it opens. The terminal takes the whole window. If the node never answers, the screen says so after a minute; a node with the shell off answers nothing.
 
 The mesh carries a few hundred bytes a second, and the terminal is built around that:
 

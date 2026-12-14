@@ -55,9 +55,21 @@ On iOS 18 and later, a running Live Activity also appears in the Smart Stack on 
 
 ### Widgets and controls
 
-The same **Widgets** sheet lists the Meshtastic Home Screen and Lock Screen widgets (Mesh Status, Node Tracker, Messages, Node Map and Trace Route) and the Control Center controls, and shows which ones are on your screens. iOS doesn't let an app place a widget or a control, so the sheet gives the steps. On the Home Screen, touch and hold an empty spot, tap **Edit**, then **Add Widget**, and search for Meshtastic. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, tap the widget area and choose Meshtastic.
+The same **Widgets** sheet lists the Meshtastic Home Screen and Lock Screen widgets (Mesh Status, Node Tracker, Telemetry, Messages, Node Map and Trace Route) and the Control Center controls, and shows which ones are on your screens. iOS doesn't let an app place a widget or a control, so the sheet gives the steps. On the Home Screen, touch and hold an empty spot, tap **Edit**, then **Add Widget**, and search for Meshtastic. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, tap the widget area and choose Meshtastic.
 
-A Node Tracker widget keeps showing the node it's set to, however long ago the node was heard. If that node is deleted, or you switch to a radio that doesn't have it, the widget keeps its name and says it's no longer in your node list; touch and hold the widget to choose another node, or it fills in again when the node is next heard. Deleting a node that's on a Node Tracker widget says so in the confirmation.
+Every widget has settings. On the Home Screen, touch and hold it and choose **Edit Widget**. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, and tap the widget.
+
+- **Mesh Status**: **Readings** picks what the small size shows and in what order, up to six of nodes online, battery, channel utilization, airtime, unread messages, uptime, and packets sent, received and relayed, and duplicates.
+- **Node Tracker**: the node, and on the small size **Readings Shown**, 2, 3, 6 or 8 of the node's telemetry readings under its battery and signal.
+- **Messages**: **Show** picks all messages, direct messages or one channel, and **Unread Only** leaves out what you've read.
+- **Node Map**: **Nodes** picks all nodes, online nodes or favorites (your radio is always on the map), and on the small size **Show Labels** turns the counts over the map off.
+- **Trace Route**: **Minimum Hops** shows the newest trace route with at least that many hops, or the newest of any length.
+
+The small Node Map and Trace Route widgets draw the map across the whole widget, with their labels along the top.
+
+A Node Tracker widget keeps showing the node it's set to, however long ago the node was heard. If that node is deleted, or you switch to a radio that doesn't have it, the widget keeps its name and says it's no longer in your node list; edit the widget, as above, to choose another node, or it fills in again when the node is next heard. Deleting a node that's on a Node Tracker widget says so in the confirmation.
+
+A Telemetry widget shows one node's sensor readings, using the same tiles as the node's details: environment readings such as temperature, humidity and pressure, air quality (PM1.0, PM2.5, PM10 and CO2) and power channels, named with the node's channel labels. It shows every reading the node reports. Touch and hold it and choose **Edit Widget** to pick the node (only nodes that have sent these readings are listed, your connected radio first), and add any readings you don't want to **Hidden Readings**. On the small size, **Readings Shown** picks 2, 3, 6 or 12 readings; more fit on a screen that draws widgets larger, like a home view. The medium size shows the first four, and the large size four at a time: when there are more, tap the page button in its corner to see the rest. The extra large portrait size (iOS 27 and Apple Vision Pro) fits up to six readings to the whole widget and pages beyond that, and on Apple Vision Pro the extra large size shows eight at a time. A reading the node no longer sends shows a dash, and when the newest reading is more than two hours old, the line under the tiles turns orange and says so; the small size shows that line only then, giving its room to the tiles. Tap the widget to open the node's Environment Metrics Log.
 
 ## Managing Multiple Radios
 
