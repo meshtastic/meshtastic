@@ -1,35 +1,21 @@
 ---
 id: integrations-atak-plugin
-title: ATAK Plugin
-sidebar_label: ATAK Plugin
+title: ATAK Plugin (legacy)
+sidebar_label: ATAK Plugin (legacy)
 sidebar_position: 2
 ---
 
-## Official Meshtastic ATAK Plugin
+## Meshtastic ATAK Plugin
 
-Meshtastic can integrate with ATAK on Android using the [Official ATAK Plugin.](https://github.com/meshtastic/ATAK-Plugin)
+:::warning
+The [Meshtastic ATAK Plugin](https://github.com/meshtastic/ATAK-Plugin) does not work with the Meshtastic Android app 2.8.0 or newer. It bound to the app's `IMeshService`, a cross-process API that 2.8.0 removed. Uninstall the plugin and connect ATAK to the app's local TAK server instead, as [TAK Integration](/docs/software/android/user/tak) describes.
+:::
 
-### Introduction
-
-The ATAK plugin does not permit any Meshtastic configuration. The plugin does three things:
-
-1. Binds to the IMeshService provided by the Meshtastic Android App in order to send.
-2. Intercepts all outgoing ATAK CoT via the ATAK "PreSendProcessor" Interface and sends them to the IMeshService.
-3. Listens for broadcasts from the Meshtastic Android App on the ATAK_PLUGIN portnum packets.
-
-### Instructions
-
-1. Use the Meshtastic Android App on all parties' devices, and ensure they can talk to their local LoRa radio. Confirm they are able to achieve basic text messaging using the App.
-
-2. Set the device's role to `TAK` in the [device configuration settings](/docs/configuration/radio/device/).
-
-3. Install the version of the Meshtastic ATAK-Plugin that matches the ATAK version on all participants' devices from the [project's GitHub Releases](https://github.com/meshtastic/ATAK-Plugin/releases).
-
-4. With the Meshtastic Android App running in the background (to ensure the IMeshService is alive), launch ATAK (with the Meshtastic ATAK-Plugin installed or install it once ATAK is running) and you should observe a green Meshtastic icon in the bottom right. If the icon is red, then the plugin was not able to bind to the IMeshService provided by the Meshtastic Android App. If this is the case, check to ensure the Meshtastic Android App is functioning. The plugin will reconnect after a failed bind without restarting ATAK. If you do not see a Meshtastic icon, make sure that you have installed the Meshtastic ATAK-Plugin correctly.
+The app's local TAK server accepts ATAK on the same phone, or WinTAK on the same computer as the desktop app. Its Mesh to CoT Converter puts every node in the node database on the ATAK map, which the plugin used to do.
 
 ## Standalone TAK Tracker usage
 
-For devices with GPS available, configuring the device's role to `TAK_TRACKER` will allow the Meshtastic to transmit TAK PLI (Position Location Information) independently of ATAK. This data can be received and displayed within ATAK EUDs connected to a Meshtastic device and configured with the Meshtastic ATAK plugin (provided they are configured on the same Meshtastic channels).
+For devices with GPS available, configuring the device's role to `TAK_TRACKER` will allow the Meshtastic to transmit TAK PLI (Position Location Information) independently of ATAK. This data can be received and displayed within ATAK EUDs connected to the Meshtastic app's local TAK server, provided their node is on the same Meshtastic channels.
 
 A couple of important notes regarding this setup:
 
