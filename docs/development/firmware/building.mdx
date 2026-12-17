@@ -69,20 +69,20 @@ The build system is modular. Adding a new board variant for an already supported
 
 ### Build with Custom Hardware
 
-1. Go to the `variants` folder in the firmware source code and make a new directory for your hardware, let's call it `m5stack_atom`, and copy an existing configuration you want to modify:
+1. Go to the folder for your board's architecture under `variants` in the firmware source code (here `variants/esp32`) and make a new directory for your hardware, let's call it `m5stack_atom`, and copy an existing configuration you want to modify:
    ```shell
-   cd variants; mkdir m5stack_atom
+   cd variants/esp32; mkdir m5stack_atom
    cp heltec_v1/* m5stack_atom
    cd m5stack_atom
    ```
-2. Modify the `platformio.ini` _in this subdirectory_ from the canonical define of the hardware variant (`HELTEC_V1` in this case) to `PRIVATE_HW` and make the `-I` on the `build_flags` point to the newly created dir.
+2. Modify the `platformio.ini` _in this subdirectory_ from the canonical define of the hardware variant (`HELTEC_V1` in this case) to `PRIVATE_HW` and make the `-I` on the `build_flags` point to the newly created dir. Remove the `custom_meshtastic_*` lines: they describe official hardware models. Every variant needs a `board_level`; `extra` keeps it out of the default CI builds.
    ```shell
    [env:m5stack-atom]
    extends = esp32_base
+   board_level = extra
    board = m5stack-atom
-   monitor_filters = esp32_exception_decoder
    build_flags =
-      ${esp32_base.build_flags} -D PRIVATE_HW -I variants/m5stack_atom
+      ${esp32_base.build_flags} -D PRIVATE_HW -I variants/esp32/m5stack_atom
    lib_deps =
       ${esp32_base.lib_deps}
    ```
