@@ -5,12 +5,15 @@ sidebar_label: Building Firmware
 sidebar_position: 2
 ---
 
-Meshtastic uses [PlatformIO](https://platformio.org), a development environment that enables easy multi-platform development and centralized tooling.
+Meshtastic uses [pioarduino](https://github.com/pioarduino), a fork of [PlatformIO](https://platformio.org) that builds on it: a development environment that enables easy multi-platform development and centralized tooling. Most commands are the same as PlatformIO's (`pio run`, `platformio.ini`, the build and upload tasks), and the VS Code command palette entries start with `pioarduino:` instead of `PlatformIO:`. Use pioarduino rather than PlatformIO itself: ESP32 builds do not work properly without it.
 
 ## Set up the Build Environment
 
 1. [Install Git](https://git-scm.com/downloads)
-2. [Install PlatformIO](https://platformio.org/platformio-ide)
+2. Install [Visual Studio Code](https://code.visualstudio.com) and the [pioarduino IDE](https://marketplace.visualstudio.com/items?itemName=pioarduino.pioarduino-ide) extension
+   :::warning
+   Use pioarduino IDE, not the PlatformIO IDE extension. They look and work alike, but ESP32 builds do not complete under PlatformIO IDE. If PlatformIO IDE is installed, uninstall it.
+   :::
 3. Clone the [Meshtastic Firmware](https://github.com/meshtastic/firmware) repository
    ```shell
    git clone https://github.com/meshtastic/firmware.git
@@ -23,6 +26,13 @@ Meshtastic uses [PlatformIO](https://platformio.org), a development environment 
    :::info
    If you want to build the RP2040 targets and get a 'Filename too long' error on Windows, please refer to [the Platformio documentation for this toolchain](https://arduino-pico.readthedocs.io/en/latest/platformio.html#important-steps-for-windows-users-before-installing)
    :::
+
+### If you're coming from an old setup
+
+If you have built Meshtastic with PlatformIO IDE before, clear out what it left behind before your first build with pioarduino IDE:
+
+- Close VS Code, then delete the PlatformIO home folder (`%USERPROFILE%\.platformio` on Windows, `~/.platformio` on macOS/Linux) and the `.pio` folder inside your firmware checkout.
+- Update your checkout as described in [Update the Build Environment](#update-the-build-environment), or start again from a fresh clone.
 
 ## Update the Build Environment
 
@@ -37,13 +47,36 @@ Meshtastic uses [PlatformIO](https://platformio.org), a development environment 
 
 ## Build
 
-1. Open the newly cloned folder in [Visual Studio Code](https://code.visualstudio.com). If you do this for the first time, this can take quite some while as PlatformIO will download all the necessary tooling and libraries. Also if platformio is not installed, VSCode will ask you to install it, probably requiring a restart of the program.
+:::info First ESP32 build
+The first ESP32 build compiles part of ESP-IDF and can take a long time; later builds are quick. It is sensitive to where it runs:
+
+- Keep the checkout on a short path with no spaces or accented characters, outside OneDrive (for example `C:\src\firmware`).
+- On Windows, run `git config --global core.longpaths true`.
+- If your Windows username has spaces or accented characters, set the user environment variable `PLATFORMIO_CORE_DIR` to a short path such as `C:\pio`, then restart VS Code.
+:::
+
+1. Open the newly cloned folder in [Visual Studio Code](https://code.visualstudio.com). If you do this for the first time, this can take quite some while as pioarduino will download all the necessary tooling and libraries. If pioarduino IDE is not installed, VS Code will offer to install it, probably requiring a restart of the program.
 2. To select the device you wish to build, open your [command palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette):
    - Windows: `Ctrl + Shift + P`
    - Mac: `command + Shift + P`
-3. Enter: `PlatformIO: Pick Project Environment` and select your target.
-4. To build the firmware, simply run `PlatformIO: Build` from your command palette.
-5. Finally, flash the firmware to your device by running `PlatformIO: Upload`
+3. Enter: `pioarduino: Pick Project Environment` and select your target.
+4. To build the firmware, simply run `pioarduino: Build` from your command palette.
+5. Finally, flash the firmware to your device by running `pioarduino: Upload`
+
+## Other Ways to Build
+
+### Command line
+
+pioarduino IDE installs pioarduino Core, which provides the `pio` command. Run `pioarduino: Open pioarduino Core CLI` from the command palette to get a terminal with it, or on macOS install it with Homebrew (`brew install pioarduino/pioarduino/pioarduino`). Then, from the `firmware` folder:
+
+```shell
+pio run -e <env>              # build, e.g. pio run -e heltec-v3
+pio run -e <env> -t upload    # build and flash
+```
+
+### Dev container
+
+The firmware repository includes a [dev container](https://code.visualstudio.com/docs/devcontainers/containers) with the toolchain already set up. With Docker and the VS Code Dev Containers extension installed, open the `firmware` folder and run `Dev Containers: Reopen in Container` from the command palette, then build as above. USB devices are not passed into the container by default, so flash the result from the host.
 
 ## Adding Custom Hardware
 
@@ -51,20 +84,20 @@ The build system is modular. Adding a new board variant for an already supported
 
 ### Build with Custom Hardware
 
-1. Go to the `variants` folder in the firmware source code and make a new directory for your hardware, let's call it `m5stack_atom`, and copy an existing configuration you want to modify:
+1. Go to the folder for your board's architecture under `variants` in the firmware source code (here `variants/esp32`) and make a new directory for your hardware, let's call it `m5stack_atom`, and copy an existing configuration you want to modify:
    ```shell
-   cd variants; mkdir m5stack_atom
+   cd variants/esp32; mkdir m5stack_atom
    cp heltec_v1/* m5stack_atom
    cd m5stack_atom
    ```
-2. Modify the `platformio.ini` _in this subdirectory_ from the canonical define of the hardware variant (`HELTEC_V1` in this case) to `PRIVATE_HW` and make the `-I` on the `build_flags` point to the newly created dir.
+2. Modify the `platformio.ini` _in this subdirectory_ from the canonical define of the hardware variant (`HELTEC_V1` in this case) to `PRIVATE_HW` and make the `-I` on the `build_flags` point to the newly created dir. Remove the `custom_meshtastic_*` lines: they describe official hardware models. Every variant needs a `board_level`; `extra` keeps it out of the default CI builds.
    ```shell
    [env:m5stack-atom]
    extends = esp32_base
+   board_level = extra
    board = m5stack-atom
-   monitor_filters = esp32_exception_decoder
    build_flags =
-      ${esp32_base.build_flags} -D PRIVATE_HW -I variants/m5stack_atom
+      ${esp32_base.build_flags} -D PRIVATE_HW -I variants/esp32/m5stack_atom
    lib_deps =
       ${esp32_base.lib_deps}
    ```
