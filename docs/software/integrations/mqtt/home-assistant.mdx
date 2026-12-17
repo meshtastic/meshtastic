@@ -321,7 +321,7 @@ This automation will check the send box for changes.  After typing a message, ei
 
 To make this work, ensure [mqtt-converter](https://github.com/meshtastic/mqtt-converter) is running and your gateway node has a channel with Downlink enabled; the converter needs that channel's PSK.
 
-Now make sure to publish to the same channel topic, and set `from` in the example below to a node number other than the gateway's own: the gateway ignores downlink packets from itself. A field `channel` can be added to transmit on a different channel index than the primary, or a `to` field can be added with a node number to send a DM.
+Now make sure to publish to the same channel topic, and set `from` in the example below to a node number other than the gateway's own: the gateway ignores downlink packets from itself. To send on another channel, publish to that channel's topic instead. A `to` field can be added with a node number to send a DM.
 
 ```yaml
 - alias: Meshtastic - Send Automation
