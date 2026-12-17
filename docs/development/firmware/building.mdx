@@ -63,6 +63,21 @@ The first ESP32 build compiles part of ESP-IDF and can take a long time; later b
 4. To build the firmware, simply run `pioarduino: Build` from your command palette.
 5. Finally, flash the firmware to your device by running `pioarduino: Upload`
 
+## Other Ways to Build
+
+### Command line
+
+pioarduino IDE installs pioarduino Core, which provides the `pio` command. Run `pioarduino: Open pioarduino Core CLI` from the command palette to get a terminal with it, or on macOS install it with Homebrew (`brew install pioarduino/pioarduino/pioarduino`). Then, from the `firmware` folder:
+
+```shell
+pio run -e <env>              # build, e.g. pio run -e heltec-v3
+pio run -e <env> -t upload    # build and flash
+```
+
+### Dev container
+
+The firmware repository includes a [dev container](https://code.visualstudio.com/docs/devcontainers/containers) with the toolchain already set up. With Docker and the VS Code Dev Containers extension installed, open the `firmware` folder and run `Dev Containers: Reopen in Container` from the command palette, then build as above. USB devices are not passed into the container by default, so flash the result from the host.
+
 ## Adding Custom Hardware
 
 The build system is modular. Adding a new board variant for an already supported architecture is straightforward.
