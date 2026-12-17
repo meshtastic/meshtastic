@@ -47,6 +47,14 @@ If you have built Meshtastic with PlatformIO IDE before, clear out what it left 
 
 ## Build
 
+:::info First ESP32 build
+The first ESP32 build compiles part of ESP-IDF and can take a long time; later builds are quick. It is sensitive to where it runs:
+
+- Keep the checkout on a short path with no spaces or accented characters, outside OneDrive (for example `C:\src\firmware`).
+- On Windows, run `git config --global core.longpaths true`.
+- If your Windows username has spaces or accented characters, set the user environment variable `PLATFORMIO_CORE_DIR` to a short path such as `C:\pio`, then restart VS Code.
+:::
+
 1. Open the newly cloned folder in [Visual Studio Code](https://code.visualstudio.com). If you do this for the first time, this can take quite some while as pioarduino will download all the necessary tooling and libraries. If pioarduino IDE is not installed, VS Code will offer to install it, probably requiring a restart of the program.
 2. To select the device you wish to build, open your [command palette](https://code.visualstudio.com/docs/getstarted/userinterface#_command-palette):
    - Windows: `Ctrl + Shift + P`
