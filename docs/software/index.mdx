@@ -1,0 +1,44 @@
+---
+title: Software
+slug: /software
+description: Official Meshtastic apps for Android, Apple devices, desktop computers, and web browsers, plus tools for running and planning a mesh.
+---
+
+import DocCardList from "@theme/DocCardList";
+
+Meshtastic apps connect to your node over Bluetooth, USB serial, or the network, and let you send messages, see other nodes, and configure the radio. Installers and store links for each app are on the [Downloads](/downloads) page.
+
+## Apps
+
+| App | Platforms | Get it |
+| --- | --- | --- |
+| [Android](/docs/software/android/) | Android phones and tablets | [Google Play](https://msh.to/android), [F-Droid](https://msh.to/fdroid), or [GitHub Releases](https://github.com/meshtastic/Meshtastic-Android/releases) |
+| [Desktop](#desktop) | Windows, macOS (Apple silicon), and Linux | [GitHub Releases](https://github.com/meshtastic/Meshtastic-Android/releases) or [Flathub](https://flathub.org/apps/org.meshtastic.MeshtasticDesktop) |
+| [Apple](/docs/software/apple/) | iOS, iPadOS, macOS, watchOS, and visionOS | [App Store](https://msh.to/ios) |
+| [Web Client](/docs/software/web-client) | Chromium-based browsers | [client.meshtastic.org](https://client.meshtastic.org) or self-hosted |
+
+### Desktop
+
+Meshtastic Desktop is built from the same code as the Android app and has the same screens: messages, nodes, map, and radio settings. It connects to a node over Bluetooth, USB serial, or TCP. The [Android App guide](/docs/software/android/) covers both apps.
+
+Each [Meshtastic-Android release](https://github.com/meshtastic/Meshtastic-Android/releases) includes these installers:
+
+- **Windows (x64):** MSI or EXE
+- **macOS (Apple silicon):** DMG
+- **Linux:** DEB, RPM, or AppImage, for x86_64 and arm64
+
+On Linux, the app is also available as a Flatpak from [Flathub](https://flathub.org/apps/org.meshtastic.MeshtasticDesktop). The Flathub build is published separately and can trail the GitHub release by a version.
+
+## Tools
+
+- [Python CLI](/docs/software/python/cli) configures and scripts a node from the command line.
+- [mPWRD-OS](/docs/software/mpwrd-os) is a Linux image for single-board computers with [meshtasticd](/docs/meshtasticd) and the Python CLI preinstalled.
+- [Site Planner](/docs/software/site-planner) predicts radio coverage from terrain.
+- [Meshtasticator](/docs/software/meshtasticator) simulates a mesh before you deploy it.
+- [Integrations](/docs/software/integrations) connect a mesh to an MQTT broker, the Android Team Awareness Kit (ATAK), and CalTopo.
+
+Apps built by the community, including other desktop and terminal clients, are listed on the [Community Apps](/docs/community/software) page.
+
+## All software pages
+
+<DocCardList />
