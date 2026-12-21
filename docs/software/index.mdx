@@ -6,7 +6,7 @@ description: Official Meshtastic apps for Android, Apple devices, desktop comput
 
 import DocCardList from "@theme/DocCardList";
 
-Meshtastic apps connect to your node over Bluetooth, USB serial, or the network, and let you send messages, see other nodes, and configure the radio. Installers and store links for each app are on the [Downloads](/downloads) page.
+Meshtastic apps connect to your node over Bluetooth, USB serial, or the network, and let you send messages, see other nodes, and configure the radio. The table below links to each app's store pages and installers.
 
 ## Apps
 
@@ -15,17 +15,21 @@ Meshtastic apps connect to your node over Bluetooth, USB serial, or the network,
 | [Android](/docs/software/android/) | Android phones and tablets | [Google Play](https://msh.to/android), [F-Droid](https://msh.to/fdroid), or [GitHub Releases](https://github.com/meshtastic/Meshtastic-Android/releases) |
 | [Desktop](#desktop) | Windows, macOS (Apple silicon), and Linux | [GitHub Releases](https://github.com/meshtastic/Meshtastic-Android/releases) or [Flathub](https://flathub.org/apps/org.meshtastic.MeshtasticDesktop) |
 | [Apple](/docs/software/apple/) | iOS, iPadOS, macOS, watchOS, and visionOS | [App Store](https://msh.to/ios) |
-| [Web Client](/docs/software/web-client) | Chromium-based browsers | [client.meshtastic.org](https://client.meshtastic.org) or self-hosted |
+| [Web Client](/docs/software/web-client) | Any modern browser | [client.meshtastic.org](https://client.meshtastic.org) or self-hosted |
+
+In the Web Client, Bluetooth needs a Chromium-based browser, and USB serial needs a Chromium-based browser or Firefox 151 or later.
 
 ### Desktop
 
 Meshtastic Desktop is built from the same code as the Android app and has the same screens: messages, nodes, map, and radio settings. It connects to a node over Bluetooth, USB serial, or TCP. The [Android App guide](/docs/software/android/) covers both apps.
 
-Each [Meshtastic-Android release](https://github.com/meshtastic/Meshtastic-Android/releases) includes these installers:
+Each versioned [Meshtastic-Android release](https://github.com/meshtastic/Meshtastic-Android/releases) includes these installers:
 
 - **Windows (x64):** MSI or EXE
 - **macOS (Apple silicon):** DMG
 - **Linux:** DEB, RPM, or AppImage, for x86_64 and arm64
+
+The `snapshot` pre-release on the same page is a debug build and may be missing some or all of these installers.
 
 On Linux, the app is also available as a Flatpak from [Flathub](https://flathub.org/apps/org.meshtastic.MeshtasticDesktop). The Flathub build is published separately and can trail the GitHub release by a version.
 
