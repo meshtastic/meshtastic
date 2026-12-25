@@ -9,7 +9,7 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import { DeviceImage } from "@site/src/components/DeviceImage";
 
-The T-Echo devices by LILYGO® pair a low-power nRF52840 micro-controller with an e-ink display and a GNSS receiver, in a pocket-sized case with a battery.
+The T-Echo devices by LILYGO® pair a low-power nRF52840 micro-controller with an e-ink or OLED display and a GNSS receiver, in a pocket-sized case with a battery.
 
 Further information on the LILYGO® T-Echo devices can be found on LILYGO®'s [GitHub page](https://github.com/Xinyuan-LilyGO/LilyGO-T-Echo).
 
@@ -20,6 +20,7 @@ defaultValue="t-echo"
 values={[
 {label: 'T-Echo', value: 't-echo'},
 {label: 'T-Echo Plus', value: 't-echo-plus'},
+{label: 'T-Echo Card', value: 't-echo-card'},
 ]}>
 
 <TabItem value="t-echo">
@@ -108,6 +109,55 @@ The T-Echo Plus keeps the T-Echo's nRF52840 and 1.54" e-ink display, and adds a 
 - Purchase Links:
   - International
     - [LilyGO](https://msh.to/t-echo-plus/)
+
+</TabItem>
+
+<TabItem value="t-echo-card">
+
+## T-Echo Card
+
+<DeviceImage device="t-echo-card.svg" alt="LILYGO T-Echo Card" size="lg" center />
+
+The T-Echo Card is a thin, card-shaped Meshtastic node with a built-in solar panel. It pairs an nRF52840 with a 0.42" OLED display, a GNSS receiver, a speaker, and an 800 mAh battery.
+
+### Specifications
+
+- **MCU**
+  - nRF52840 (Bluetooth BLE 5.0)
+- **LoRa Transceiver**
+  - Semtech SX1262
+- **Frequency options**
+  - 433 MHz
+  - 868 MHz
+  - 915 MHz
+  - 920 MHz
+- **Navigation Module**
+  - L76K GNSS receiver (Supports GPS, BeiDou, GLONASS & QZSS)
+- **Display**
+  - 0.42" OLED, 72 x 40
+- **Battery Capacity**
+  - 800 mAh
+- **Motion Sensor**
+  - ICM-20948 IMU
+- **Connectors**
+  - Magnetic USB connector for charging and flashing
+- **Size**
+  - 90 x 60 x 9.5 mm (3.54 x 2.36 x 0.37 in)
+
+### Features
+
+- 0.25 W solar panel that charges the battery.
+- User button, second button for scrolling, and reset button.
+- Speaker for notification tones.
+- Status LEDs for power, notifications, and Bluetooth pairing.
+- IP66-rated enclosure.
+
+### Resources
+
+- Firmware file: `firmware-t-echo-card-X.X.X.xxxxxxx.uf2`
+- Purchase Links:
+  - International
+    - [LilyGO](https://msh.to/t-echo-card/)
 
 </TabItem>
 

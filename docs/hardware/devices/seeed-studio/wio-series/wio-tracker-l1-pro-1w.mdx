@@ -1,0 +1,52 @@
+---
+id: tracker-l1-pro-1w
+title: Seeed Wio Tracker L1 Pro 1W
+sidebar_label: Wio Tracker L1 Pro 1W
+sidebar_position: 2
+---
+
+import { DeviceImage } from "@site/src/components/DeviceImage";
+
+<DeviceImage device="seeed_wio_tracker_l1_pro_1w.svg" alt="Seeed Wio Tracker L1 Pro 1W" size="lg" center />
+
+The Wio Tracker L1 Pro 1W is a handheld Meshtastic node with a 1 W (30 dBm) LoRa radio, built on the nRF52840 and a Semtech SX1262. It comes in a case with a 1.3-inch OLED display, a joystick, GNSS, and a 2300 mAh battery.
+
+## Specifications
+
+- **MCU**
+  - nRF52840
+    - Bluetooth 5.0 LE
+- **LoRa Transceiver**
+  - Semtech SX1262 with a 1 W power amplifier (Seeed Wio-SX1262-1W module)
+- **Frequency Options**
+  - 902–928 MHz
+- **Navigation Module**
+  - L76KB GNSS (GPS, BeiDou, GLONASS, QZSS)
+- **Display**
+  - 1.3-inch 128 × 64 OLED
+- **Battery Capacity**
+  - 2300 mAh
+- **Connectors**
+  - USB-C
+  - RP-SMA antenna connector for LoRa
+  - Grove
+  - Solar panel connector
+
+## Features
+
+- Four-way joystick with a center press, and a menu button.
+- Charges over USB-C or from a 5 V solar panel.
+- The Grove connector takes I²C sensors and supplies 5 V.
+- Buzzer for alerts.
+
+## Flashing
+
+Double-press the reset button to enter [bootloader mode](/docs/getting-started/flashing-firmware/nrf52/entering-bootloader-mode/), then copy the firmware `.uf2` onto the drive as described in [Drag & Drop](/docs/getting-started/flashing-firmware/nrf52/drag-n-drop/). The L1 Pro 1W has its own bootloader package, listed under [supported boards](/docs/getting-started/flashing-firmware/nrf52/update-nrf52-bootloader/#supported-boards).
+
+## Resources
+
+- Firmware file: `firmware-seeed_wio_tracker_L1_Pro_1W-X.X.X.xxxxxxx.uf2`
+- Setup steps are in the [Wio Tracker L1 1W getting started guide on the Seeed Studio Wiki](https://wiki.seeedstudio.com/get_started_with_wio_tracker_l1_1w/).
+- Purchase Links:
+  - International
+    - [Seeed Studio Online Store](https://msh.to/seeed_wio_tracker_l1_pro_1w/)
