@@ -28,10 +28,12 @@ The TAK module allows Meshtastic nodes to:
   stores it, so the app hides the TAK module entry below that version even when the role is set
   correctly. See [Firmware Updates](firmware.md)
 
-> ⚠️ **Warning:** The old **Meshtastic ATAK Plugin** is no longer part of this path and cannot
-> work. It bridged through the cross-process AIDL API, which was removed in app 2.8.0; the mesh
-> service runs in-process only. Do not install it. Interop runs over the app's own local
-> TAK server plus the Mesh to CoT Converter, both described in the following sections, with stock ATAK on the same phone or WinTAK on the same computer.
+:::warning
+The old **Meshtastic ATAK Plugin** is no longer part of this path and cannot
+work. It bridged through the cross-process AIDL API, which was removed in app 2.8.0; the mesh
+service runs in-process only. Do not install it. Interop runs over the app's own local
+TAK server plus the Mesh to CoT Converter, both described in the following sections, with stock ATAK on the same phone or WinTAK on the same computer.
+:::
 
 ### Configuration
 
@@ -76,7 +78,9 @@ Nodes configured with TAK-related roles behave differently from standard clients
 | **TAK** | For a node paired with an ATAK device. Turns off many routine broadcasts to favor the CoT packet stream. |
 | **TAK Tracker** | Broadcasts TAK PLI automatically, at the interval set by the position configuration, and turns off many routine broadcasts. Suited to unattended position beacons such as vehicles and equipment. |
 
-> 💡 **Tip:** Use **TAK Tracker** for devices that only need to report position (e.g., a node mounted in a vehicle). Use **TAK** for devices where users actively participate in TAK operations.
+:::tip
+Use **TAK Tracker** for devices that only need to report position (e.g., a node mounted in a vehicle). Use **TAK** for devices where users actively participate in TAK operations.
+:::
 
 ### CoT (Cursor on Target) Format
 
@@ -102,7 +106,9 @@ Once configured:
 - TAK Tracker nodes broadcast PLI automatically — their positions appear on ATAK maps without any ATAK-side configuration
 - On Android, routes received from the mesh are also saved as a data package (`.zip`) in **Downloads**; import it in ATAK to add the route. An update to the same route overwrites its file rather than adding a copy. After the app is reinstalled, the first update to a route saves one renamed copy, and later updates overwrite that. On Android 9 and older the file goes to the app's own folder under `Android/data` instead. The desktop app doesn't save route files
 
-> ℹ️ **Note:** TAK integration requires specific node roles. Standard client nodes don't automatically participate in TAK operations — though with **Mesh to CoT Converter** enabled they still appear on the ATAK map as contacts.
+:::note
+TAK integration requires specific node roles. Standard client nodes don't automatically participate in TAK operations — though with **Mesh to CoT Converter** enabled they still appear on the ATAK map as contacts.
+:::
 
 ## Troubleshooting
 
@@ -116,9 +122,11 @@ Once configured:
 
 ## Security Considerations
 
-> 🔒 **Privacy:** TAK data shares your position and callsign information. The TAK module respects
-> the same channel encryption as other Meshtastic messages — in sensitive environments, use a
-> channel with a non-default key.
+:::info[Privacy]
+TAK data shares your position and callsign information. The TAK module respects
+the same channel encryption as other Meshtastic messages — in sensitive environments, use a
+channel with a non-default key.
+:::
 
 ## Related Topics
 

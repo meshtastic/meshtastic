@@ -18,21 +18,21 @@ Documentation for using the Meshtastic Android, Desktop and web app.
 Keep the last 5–8 entries and archive older ones by removing them.
 -->
 
-**November 2026** — [Home Screen Widget](widget.md) — A Telemetry widget shows one node's environment, air quality and power readings as tiles.
+**December 2026** — [Map & Waypoints](map-and-waypoints.md#3d-map-on-android-xr) — On an Android XR headset, tap a node on the terrain table for its card, set the table on a desk, and dock the map, a conversation or a node beside the app.
 
-**November 2026** — [MQTT](mqtt.md) — A root topic can use letters in any script, and the field names the rules that would make the node reject one.
+**December 2026** — [Desktop App](desktop.md) — The map, a conversation or a node opens in its own window, and boards can be pinned on top of other apps.
 
-**November 2026** — [Connections](connections.md) — A connect code can be scanned from the **Connect** tab or read from an NFC tag, and a PIN with a leading zero is ignored.
+**December 2026** — [Notifications](notifications.md) — New nodes share one notification that alerts at most once every 15 minutes.
 
-**November 2026** — [Connections](connections.md) — A node with no region opens a guided setup for its region, preset, name, and nearby meshes.
+**December 2026** — [Messages & Channels](messages-and-channels.md) — **Mute on radio** in the channel editor silences a channel on the radio and in every app connected to it, except for critical alerts and messages that mention you. The radio also still sounds its bell alerts.
 
-**November 2026** — [Firmware Updates](firmware.md) — The firmware screen shows the nRF52 bootloader version a node reports, and an outdated bootloader can be upgraded over Bluetooth.
+**December 2026** — [Map & Waypoints](map-and-waypoints.md) — the map's AR button opens the camera mesh view and, on phones that support it, **View on a table**, which puts the terrain table on the camera, with line of sight between two nodes and a relay planner; the web app has the map, map layers and the Site Planner.
 
-**November 2026** — [Messages & Channels](messages-and-channels.md) — **Share Channels** offers Replace or Add on the code itself, and an Add import shows how many channel slots are in use.
+**December 2026** — [Getting Started](onboarding.md) — The app works on Google TV with only the remote.
 
-**November 2026** — [Node Metrics](node-metrics.md) — A traceroute request reads **Waiting for response**, **No Response**, or **Rate limited**, MQTT hops are marked, and environment readings chart one unit per chart.
+**December 2026** — [Nodes](nodes.md) — **Print label** also prints on a Niimbot B1, as a card on 50 mm wide labels 30 or 80 mm long, or on 50 mm round labels.
 
-**November 2026** — [Map & Waypoints](map-and-waypoints.md) — On an Android XR headset, a 3D terrain table shows the mesh with base map, contours, buildings, and links.
+**December 2026** — [Node Metrics](node-metrics.md) — VOC and NOx index readings from Sensirion sensors show as cards and chart series, and the AQI, VOC, NOx and IAQ tiles draw the value on a gradient bar.
 
 <!-- WHATS_NEW_END -->
 
