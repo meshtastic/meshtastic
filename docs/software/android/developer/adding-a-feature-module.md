@@ -1,8 +1,8 @@
 ---
 title: Adding a Feature Module
 sidebar_position: 3
-last_updated: 2026-11-20
-description: Step-by-step guide for creating a new KMP feature module — module directory, build script, DI, routes, navigation entries, and the checklist.
+last_updated: 2026-12-15
+description: Step-by-step guide for creating a new KMP feature module — module directory, module.yaml, DI, routes, navigation entries, and the checklist.
 parent: Developer Guide
 ---
 
@@ -13,85 +13,80 @@ Step-by-step guide for creating a new KMP feature module in the Meshtastic proje
 ## Create the Module Directory
 
 ```shell
-mkdir -p feature/my-feature/src/{commonMain,commonTest,androidMain,jvmMain,iosMain}/kotlin/org/meshtastic/feature/myfeature
+mkdir -p feature/my-feature/{src,test,src@android,src@jvm,src@ios}/org/meshtastic/feature/myfeature
 ```
 
-## Create `build.gradle.kts`
+A source tree is a directory beside `module.yaml`: `src` and `test` are common, `src@<platform>` and `test@<platform>` per platform.
+
+## Create `module.yaml`
+
+```yaml
+product:
+  type: kmp/lib
+  platforms: [jvm, android, iosSimulatorArm64, wasmJs]
+
+apply:
+  - //kmp-feature.module-template.yaml
+
+dependencies:
+  - //core/common
+  - //core/navigation
+  - //core/resources
+  - //core/ui
+  - //core/di
+
+test-dependencies@jvm:
+  - $libs.compose.multiplatform.ui.test
+  - $compose.desktop.currentOs
+
+settings:
+  publishing:
+    artifactId: feature-my-feature
+  android:
+    namespace: org.meshtastic.feature.myfeature
+    minSdk: 26
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 2
+```
+
+`kmp-feature.module-template.yaml` applies `kmp-library`, `kmp-compose` and `metro`, adds the Compose, Navigation 3, Lifecycle and `metrox-viewmodel-compose` dependencies, and puts `core/testing` on the tests. Set the Android `namespace` yourself: a hyphenated directory name is not a valid package name. Copy a sibling such as `feature/discovery/module.yaml` for the rest of the settings.
+
+## Register in `project.yaml`
+
+Add your module to the `modules:` list:
+
+```yaml
+modules:
+  # ...existing modules...
+  - feature/my-feature
+```
+
+## Contribute bindings
+
+There is no DI module class to write. Annotate each class where it lives and Metro's `AppScope` aggregation picks it up:
 
 ```kotlin
-plugins {
-    alias(libs.plugins.meshtastic.kmp.feature)
-}
+@ViewModelKey
+@ContributesIntoMap(AppScope::class, binding<ViewModel>())
+class MyFeatureViewModel(private val nodeRepository: NodeRepository) : ViewModel()
 
-kotlin {
-    @Suppress("UnstableApiUsage")
-    android {
-        namespace = "org.meshtastic.feature.myfeature"
-        withHostTest { isIncludeAndroidResources = true }
-    }
-
-    sourceSets {
-        commonMain.dependencies {
-            implementation(projects.core.common)
-            implementation(projects.core.navigation)
-            implementation(projects.core.resources)
-            implementation(projects.core.ui)
-            implementation(projects.core.di)
-        }
-
-        commonTest.dependencies {
-            implementation(libs.compose.multiplatform.ui.test)
-        }
-
-        jvmTest.dependencies {
-            implementation(compose.desktop.currentOs)
-        }
-    }
-}
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class MyFeatureRepositoryImpl(...) : MyFeatureRepository
 ```
 
-`meshtastic.kmp.feature` declares the `jvm()` target, and `iosSimulatorArm64()` on hosts that can run
-Kotlin/Native. It adds the Compose,
-Navigation 3, Lifecycle and Koin dependencies, and puts `core:testing` on `commonTest`. It also derives
-the Android namespace from the module path when none is set, which for a hyphenated path such as
-`:feature:my-feature` isn't a valid package name, so set `namespace` yourself.
+A composable gets its dependencies through a ViewModel: inject them into the ViewModel's constructor and take the ViewModel as a default parameter (`viewModel: MyFeatureViewModel = metroViewModel()`). It never reads the graph itself.
 
-## Register in `settings.gradle.kts`
+## Make the graphs see the module
 
-Add your module to the main `include()` block:
-
-```kotlin
-include(
-    // ...existing modules...
-    ":feature:my-feature",
-)
-```
-
-## Create the DI Module
-
-`src/commonMain/kotlin/org/meshtastic/feature/myfeature/di/FeatureMyFeatureModule.kt`:
-
-```kotlin
-package org.meshtastic.feature.myfeature.di
-
-import org.koin.core.annotation.ComponentScan
-import org.koin.core.annotation.Module
-
-@Module
-@ComponentScan("org.meshtastic.feature.myfeature")
-class FeatureMyFeatureModule
-```
-
-## Register DI in each host
-
-Add your module to:
-- `androidApp/src/main/kotlin/org/meshtastic/app/di/AppKoinModule.kt`
-- `desktopApp/src/main/kotlin/org/meshtastic/desktop/di/DesktopKoinModule.kt`
-- `webApp/src/wasmJsMain/kotlin/org/meshtastic/web/di/WebKoinModule.kt`, only for a module that applies `meshtastic.kmp.web`. Also add the module to `wasmJsMain.dependencies` in `webApp/build.gradle.kts`, or `WebKoinModule.kt` cannot import it, and add its directory to the `web` filter in `.github/workflows/pull-request.yml`, which `scripts/check-changes-filter.py` enforces
+Each host's `@DependencyGraph` (`AndroidAppGraph`, `DesktopAppGraph`, `WebAppGraph`) aggregates contributions from its classpath, so the module only has to be a dependency of the host:
+- `appShell/module.yaml`, `desktopApp/module.yaml` and `android-app.module-template.yaml` (the template both Android apps share), each with a `- //feature/my-feature` line
+- `webApp/module.yaml`, only for a module whose `platforms:` include `wasmJs`; the `web` path filter in `.github/workflows/pull-request.yml` already covers every directory under `core/` and `feature/`
 
 ## Add Navigation Routes
 
-In `core/navigation/src/commonMain/kotlin/org/meshtastic/core/navigation/Routes.kt`:
+In `core/navigation/src/org/meshtastic/core/navigation/Routes.kt`:
 
 ```kotlin
 @Serializable
@@ -108,7 +103,7 @@ back stack fails to serialize its routes. Add an instance of each new route to `
 
 ## Create Navigation Entries
 
-`src/commonMain/kotlin/org/meshtastic/feature/myfeature/navigation/MyFeatureNavigation.kt`:
+`feature/my-feature/src/org/meshtastic/feature/myfeature/navigation/MyFeatureNavigation.kt`:
 
 ```kotlin
 package org.meshtastic.feature.myfeature.navigation
@@ -132,39 +127,38 @@ Both the graph sentinel (`MyFeatureRoute.MyFeatureGraph`) and the primary screen
 navigate to the same composable, so the feature is reachable via either a top-level push or a deep-link graph
 push — the same pattern `feature:wifi-provision` and `feature:firmware` use.
 
-Then wire it up: add the module to `appShell/build.gradle.kts` and call `myFeatureGraph(backStack)` from
+Then wire it up: add the module to `appShell/module.yaml` and call `myFeatureGraph(backStack)` from
 `sharedNavGraph` in `appShell`'s `MeshtasticMainScreen.kt`, alongside the other features' entries functions, so
 the Android, desktop and web hosts all show it. A module with no web target is called from `appShell`'s
-`nonWebMain` behind an `expect`, as `mapGraph` is. See [Navigation Entry Registration](navigation-and-deep-links.md#navigation-entry-registration).
+`src@nonWeb` behind an `expect`, as `mapGraph` is. See [Navigation Entry Registration](navigation-and-deep-links.md#navigation-entry-registration).
 
-## Source Set Guidelines
+## Source Tree Guidelines
 
-| Source Set | Contains |
+| Source tree | Contains |
 |-----------|----------|
-| `commonMain` | Models, ViewModels, shared UI, DI module, navigation |
-| `androidMain` | Android-specific implementations (e.g. platform APIs) |
-| `jvmMain` | Desktop-specific implementations |
-| `iosMain` | iOS-specific implementations |
-| `commonTest` | Shared unit tests |
+| `src` | Models, ViewModels, shared UI, DI module, navigation |
+| `src@android` | Android-specific implementations (e.g. platform APIs) |
+| `src@jvm` | Desktop-specific implementations |
+| `src@ios` | iOS-specific implementations |
+| `test` | Shared unit tests |
 
 ## Testing Expectations
 
 Every feature module should have:
-- Unit tests in `commonTest` for business logic
+- Unit tests in `test` for business logic
 - UI tests using `compose-multiplatform-ui-test` where appropriate
 - No test dependency on other feature modules
 
 ## Checklist
 
 - [ ] Module directory created
-- [ ] `build.gradle.kts` with correct plugins and dependencies
-- [ ] Added to `settings.gradle.kts`
-- [ ] Added to `ALL_MODULES_FULL` in `build-logic/convention/src/main/kotlin/RootConventionPlugin.kt`; `python3 scripts/check-module-list.py` fails when a non-exempt module is missing from it, when an entry is absent from the `settings.gradle.kts` includes, or when an exempt module is re-added, and a non-exempt module missing from it is absent from Dokka and Kover aggregation and `kmpSmokeCompile`
-- [ ] Added to a test shard in `.github/workflows/reusable-check.yml` (`shard-feature` for a feature module): its `:feature:my-feature:allTests` task in `tasks` and its `koverXmlReport` in `kover`; `python3 scripts/check-test-shards.py` fails for a module with no test task in any shard, unless the module is listed in the script's `COVERED_ELSEWHERE` or `NO_TESTS_YET` sets
+- [ ] `module.yaml` applying `kmp-feature.module-template.yaml`, with its dependencies
+- [ ] Added to `project.yaml`
+- [ ] If the module has tests, they run in CI: the `test` job in `.github/workflows/reusable-check.yml` runs `./kotlin test -p <platform>` over every module in `project.yaml`
 - [ ] If the module is user-facing, a page under `docs/en/user/` and a `MODULE_TO_DOCS` entry for it in `scripts/check-doc-coverage.js`; the check fails when a listed module's page is missing, and a module with no entry needs no page
-- [ ] DI module created with `@ComponentScan`
-- [ ] DI module registered in the app and desktop roots, and the web root for a module with a web target
+- [ ] Classes annotated with `@SingleIn(AppScope::class) @ContributesBinding(AppScope::class)` or `@Inject`, and ViewModels with `@ViewModelKey @ContributesIntoMap(AppScope::class, binding<ViewModel>())`; no per-module DI class
+- [ ] Module is a dependency of the hosts (`appShell`, `desktopApp` and the Android template; `webApp` for web)
 - [ ] Routes added to `Routes.kt`, the sealed interface registered in `NavigationConfig.kt`, and an instance of each route in `NavigationConfigTest`
 - [ ] Navigation entries registered
-- [ ] `./gradlew kmpSmokeCompile` passes
-- [ ] `./gradlew :feature:my-feature:allTests` passes
+- [ ] `./kotlin build -p jvm -p android -p iosSimulatorArm64` passes
+- [ ] `./kotlin test -m my-feature -p jvm` passes

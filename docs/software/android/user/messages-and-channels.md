@@ -1,7 +1,7 @@
 ---
 title: Messages & Channels
 sidebar_position: 3
-last_updated: 2026-11-23
+last_updated: 2026-12-22
 description: Send and receive messages, manage channels, configure encryption, search conversations, and use quick chat, reactions, and message actions.
 parent: User Guide
 ---
@@ -31,7 +31,9 @@ Each channel carries a lock icon that shows how well it is protected. Tap the ic
 
 Key length alone does not change the icon: a 128-bit key and a 256-bit key both show the green lock.
 
-> 🔒 **Security:** Always configure a unique PSK for private communications. The default channel is intentionally open so new users can discover the mesh — but you should create a separate encrypted channel for anything sensitive.
+:::warning[Security]
+Always configure a unique PSK for private communications. The default channel is intentionally open so new users can discover the mesh — but you should create a separate encrypted channel for anything sensitive.
+:::
 
 ### Adding a Channel
 
@@ -43,14 +45,16 @@ Key length alone does not change the icon: a 128-bit key and a 256-bit key both 
 6. Tap **Send** at the bottom of the channel list to write the changes to the node. **Cancel**, or leaving the screen without tapping **Send**, throws them away.
 7. Optional: share the channels with the people who need access — see [Sharing and importing channels](#sharing-and-importing-channels).
 
-Tapping an existing channel opens the same editor, where you can change the name, the PSK, MQTT uplink and downlink, and position precision. On a channel that is not securely encrypted, **Precise location** is disabled and the precision slider stops at 15 bits. Every edit on this screen — adding, editing, deleting, or dragging a channel into a new order — waits on **Send** the same way.
+Tapping an existing channel opens the same editor, where you can change the name, the PSK, MQTT uplink and downlink, and position precision. On a channel that is not securely encrypted, **Precise location** is disabled and the precision slider stops at 15 bits. On firmware 2.7.13 or newer the editor also has **Mute on radio**, for your own node and over remote admin. It silences the channel's buzzer, LED and screen alerts on the radio, and its notifications in every app connected to it, except a critical alert or a message that mentions you. A message with a bell character still sets off the radio's bell alerts, if those are on. On the **Messages** tab such a channel shows the mute icon, and its **Mute notifications** dialog says it is muted on the radio. A shared channel code never carries a mute, and an import keeps the mutes the app last read from your node. Every edit on this screen — adding, editing, deleting, or dragging a channel into a new order — waits on **Send** the same way.
 
 ### Sharing and importing channels
 
-On the **Channels** screen, tap **Share Channels** to show a QR code and a link for the channels on your node. Choose what the code does on the other person's node before you hand it out:
+On the **Channels** screen, tap **Share Channels** to show a QR code and a link for the channels on your node. On Android, sharing the link attaches the QR code as an image too. On desktop, **Save QR code** saves the code as a PNG, as it does in a browser that can't share text. Choose what the code does on the other person's node before you hand it out:
 
 - **Replace** overwrites every channel on their node with yours and applies your LoRa settings.
 - **Add** keeps their channels and LoRa settings and appends yours.
+
+On an Android phone with Bluetooth, **Print label** in that dialog prints the code as a channel label on a Niimbot D110 or B1 label printer, the same way a [contact prints as a name tag](nodes.md#printing-a-name-tag). The label names the first channel, its region and preset, and says whether scanning it adds channels or replaces them. A set of channels whose QR code would be too dense to scan from the label is not printed; share fewer channels to print one.
 
 To take in someone else's channels, use the import button on the same screen: **Scan Shared Channels QR Code**, **Input Shared Channels URL**, or, on a phone with NFC, **Scan Shared Channels NFC**. The **Import channels** dialog lists the incoming channels. A code made with **Replace** opens with **Replace** selected, a code made with **Add** offers only **Add**, and the **Replace** and **Add** control only picks the mode: nothing changes on your node until you tap **Replace channels** or **Add channels**. A channel that forwards messages to or from MQTT, or shares your location, says so on its row.
 
@@ -82,7 +86,7 @@ Direct messages (DMs) go to one specific node. When both nodes hold each other's
 
 Unless your node is licensed, it must already hold the other node's public key before it can send a DM. Keys travel inside node info, which nodes broadcast periodically, so the key usually arrives on its own once you have heard from that node. Until it does, a node that has its own key pair — the default — refuses the send rather than falling back to channel encryption, and the message shows **Recipient key unavailable**.
 
-A public-key conversation carries an encryption icon in its top bar. A green closed lock means the direct message is protected by public-key encryption; a red crossed-out key means the node's public key changed and no longer matches the one your node stored. Tap the icon for the details. This icon describes the conversation's encryption, so it keeps the locks at every firmware version rather than showing the signed or verified badges from the node list.
+A public-key conversation carries an encryption icon in its top bar. A green closed lock means the direct message is protected by public-key encryption; a red crossed-out key means the node's public key changed and no longer matches the one your node stored. Tap the icon for the details. This icon describes the conversation's encryption, so it keeps the locks at every firmware version rather than showing the signed or verified badges from the node list. A reply that arrives encrypted with a channel key instead of public-key encryption stays in the same conversation and carries a yellow open lock beside its signal details; anyone with that channel key can read it. Long-press the message for the details.
 
 ### Sending a Direct Message
 
@@ -101,7 +105,9 @@ can act on it directly:
   an unsent draft is the thing the row is waiting on *you* for.
 - **Unread badge.** A count sits on the row until you open the conversation.
 - **Swipe right to mute** (swipe again to unmute) and **swipe left to delete**. A swipe mutes
-  until you unmute. Deleting asks first; muting shows a snackbar with **Undo**.
+  until you unmute. Deleting asks first; muting shows a snackbar with **Undo**. These mutes are
+  the phone's own; a channel muted on the radio stays muted until you turn off **Mute on radio** in
+  the [channel editor](#adding-a-channel).
 - **Touch & hold to select** one or more conversations, then use the action bar to **Pin**,
   **Mark unread**, mute or delete them together. The action bar's mute opens **Mute notifications**,
   where you choose **8 hours**, **1 week**, or **Always**, or **Unmute**. When every selected conversation is already
@@ -160,7 +166,9 @@ When a message fails to deliver, the error indicator shows what went wrong:
 | Duty cycle limit | Regional airtime limit reached | Wait for the duty cycle window to reset. |
 | Invalid request | Malformed or invalid request | Retry after updating or restarting the app if this persists. |
 
-> 💡 **Tip:** Most delivery errors resolve themselves. If a node is intermittently reachable, the mesh will retry. For persistent **No route** errors, check that intermediate Router nodes are online.
+:::tip
+Most delivery errors resolve themselves. If a node is intermittently reachable, the mesh will retry. For persistent **No route** errors, check that intermediate Router nodes are online.
+:::
 
 ## Message Features
 

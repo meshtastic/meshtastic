@@ -1,7 +1,7 @@
 ---
 title: Documentation Style
 sidebar_position: 11
-last_updated: 2026-10-21
+last_updated: 2026-12-15
 description: How this repository's docs work, and the one prose rule the Meshtastic design standards leave to us.
 parent: Developer Guide
 ---
@@ -12,7 +12,7 @@ Section 11 of the [Meshtastic Client Design Standards](https://github.com/meshta
 
 This page carries what Section 11 doesn't: how documentation works in this repository, two forms that differ here, and the one prose rule the standards leave open. Where the two ever disagree on something not listed here, Section 11 wins and this page is wrong.
 
-Pages under `docs/en/` ship to three places — the in-app docs browser, the GitHub Pages site, and meshtastic.org — so one page has to read well in all of them, and its English source is the translation base for 40+ locales on Crowdin. Section 11.1 describes the sync: user and developer pages land in `docs/software/android/` on the documentation site weekly, taken from the latest release. A CI guard there fails pull requests that touch those paths, and the next sync reverts any edit that gets through.
+Pages under `docs/en/` ship to two places, the in-app docs browser and meshtastic.org, so one page has to read well in both, and its English source is the translation base for 40+ locales on Crowdin. Section 11.1 describes the sync: user and developer pages land in `docs/software/android/` on the documentation site weekly, taken from the latest release. A CI guard there fails pull requests that touch those paths, and the next sync reverts any edit that gets through.
 
 Rules keep the IDs they had so review feedback and audit findings can still cite them. Rules that Section 11 now covers are retired, and their IDs aren't reused.
 
@@ -34,8 +34,8 @@ Two rules changed when Section 11 landed. Neither is a sweep.
 - **IMG-1** — Reference screenshots by relative path from `docs/assets/screenshots/`: `../../assets/screenshots/<page>_<subject>.png`. Both the Docusaurus sync and the in-app renderer anchor on the `assets/` segment, so this one form works in all three consumers.
 - **LINK-2** — Sibling pages link by bare slug (`connections`), cross-section by relative path (`../developer/testing`). `scripts/validate-doc-links.js` enforces resolvability.
 - **LINK-3** — Node-side concepts (LoRa presets, firmware regions, MQTT topics) link out to the [meshtastic.org docs](https://meshtastic.org/docs/) rather than being re-explained here. One source drifts less than two.
-- **CODE-1** — Code font for module paths (`core:ble`), Gradle tasks, class and function names, and setting keys, alongside the cases 11.8 covers.
-- **DEV-1** — Developer pages assume Kotlin, Gradle, and Android fluency and skip the reassurance, but every rule on this page and in Section 11 still applies. Terse is good; cryptic is not.
+- **CODE-1** — Code font for module paths (`core:ble`), `./kotlin` commands, class and function names, and setting keys, alongside the cases 11.8 covers.
+- **DEV-1** — Developer pages assume Kotlin, Kotlin Toolchain, and Android fluency and skip the reassurance, but every rule on this page and in Section 11 still applies. Terse is good; cryptic is not.
 - **DEV-3** — Structural or procedural changes get a *What's New for Developers* entry in `developer.md`.
 
 ## Local forms
@@ -96,7 +96,7 @@ Terms this repository needs that the Section 11 tables don't cover. Section 11.4
 2. Register the page in `feature/docs/.../data/DocBundleLoader.kt` with keywords and aliases.
 3. Put screenshots in `docs/assets/screenshots/`, referenced per IMG-1.
 4. Add a *What's New* entry (STRUCT-6).
-5. Validate locally: `node scripts/validate-doc-links.js docs/en`, `node scripts/check-doc-coverage.js .`, `node scripts/check-doc-aliases.js .` (every alias in step 1's frontmatter must also be in step 2's loader entry — only the loader's list reaches in-app search), and the docs bundle Gradle checks in [Contributing](contributing.md).
+5. Validate locally: `node scripts/validate-doc-links.js docs/en`, `node scripts/check-doc-coverage.js .`, `node scripts/check-doc-aliases.js .` (every alias in step 1's frontmatter must also be in step 2's loader entry — only the loader's list reaches in-app search), and the docs bundle sync in [Contributing](contributing.md).
 6. Run the Section 11.16 quick checks over the page before you open the pull request.
 
 ## Related Topics

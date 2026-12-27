@@ -14,12 +14,14 @@ The app and its in-app docs are translated on Crowdin — this page shows how to
 
 | Resource | Source Location | Notes |
 |---|---|---|
-| UI strings | `core/resources/src/commonMain/composeResources/values/strings.xml` | Buttons, labels, messages, and all user-visible text |
-| Setting names | `core/resources/src/commonMain/composeResources/values/schema_strings.xml` | Names and descriptions of the node's settings, generated from the Meshtastic protobufs |
+| UI strings | `core/resources/composeResources/values/strings.xml` | Buttons, labels, messages, and all user-visible text |
+| Setting names | `core/resources/composeResources/values/schema_strings.xml` | Names and descriptions of the node's settings, generated from the Meshtastic protobufs |
 | User Guide pages | `docs/en/user/*.md` | In-app documentation shown in Help & Documentation |
 | Fastlane metadata | `fastlane/metadata/android/en-US/` | Google Play listing title, description, and changelogs |
 
-> ℹ️ **Note:** Developer Guide pages are English-only. Code-focused documentation targeting contributors is not translated.
+:::note
+Developer Guide pages are English-only. Code-focused documentation targeting contributors is not translated.
+:::
 
 ## How to Contribute
 
@@ -28,7 +30,9 @@ The app and its in-app docs are translated on Crowdin — this page shows how to
 3. **Translate strings.** Crowdin shows the English source on the left and your translation on the right. Translate each string and save.
 4. **Review context.** Many strings include screenshots or context comments — check these to understand where the text appears in the app. A scheduled job pulls translations from Crowdin and opens a pull request; they ship once a maintainer merges it and a new build goes out.
 
-> 💡 **Tip:** Keep translations short. UI strings often appear in buttons, chips, or narrow columns. If a translation is significantly longer than the English original, consider abbreviating where the meaning stays clear.
+:::tip
+Keep translations short. UI strings often appear in buttons, chips, or narrow columns. If a translation is significantly longer than the English original, consider abbreviating where the meaning stays clear.
+:::
 
 ## Adding a New Language
 
@@ -43,7 +47,7 @@ If your language is not listed on Crowdin:
 The Android app uses **Compose Multiplatform resources** for all user-visible strings:
 
 ```text
-core/resources/src/commonMain/composeResources/
+core/resources/composeResources/
 ├── values/              ← English (default)
 │   └── strings.xml
 ├── values-de/           ← German
@@ -68,11 +72,11 @@ docs/
 └── ...
 ```
 
-App strings and doc pages use the same locale names, so `values-de` and `docs/de` hold the same language. Most are a bare language code, which covers every region of that language. A few name a region or script where the language needs it: `pt-rBR` (Portuguese, Brazil), `fr-rCA` (French, Canada), `zh-rCN` and `zh-rTW` (Chinese), and `b+sr+Latn` for Serbian in Latin script, where plain `sr` is Cyrillic. Norwegian Bokmål is `nb`.
+App strings and doc pages use the same locale names, so `values-de` and `docs/de` hold the same language. Most are a bare language code, which covers every region of that language. A few name a region or script where the language needs it: `pt-rBR` (Portuguese, Brazil), `zh-rTW` (Chinese, Traditional, where plain `zh` is Simplified), and `b+sr+Latn` for Serbian in Latin script, where plain `sr` is Cyrillic. Serbian Latin app strings are on hold for now; its doc pages are translated as usual. Norwegian Bokmål is `nb`.
 
 The app follows your phone's language unless you pick one under **Language** in the app's settings.
 
-A page that came from Crowdin is labeled **Community translated** under its title in the app. If a page has no Crowdin translation for your language, the Google-flavor Android build machine-translates the English source on the fly and labels it **Auto-translated** instead; F-Droid and desktop builds show the English page. Your Crowdin translation replaces the machine one as soon as it lands.
+A page that came from Crowdin is labeled **Community translated** under its title in the app. If a page has no Crowdin translation for your language, the Google-flavor Android build machine-translates the English source on the fly and labels it **Auto-translated** instead; FOSS and desktop builds show the English page. Your Crowdin translation replaces the machine one as soon as it lands.
 
 ## Translation Guidelines
 

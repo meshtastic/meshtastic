@@ -1,7 +1,7 @@
 ---
 title: MQTT
 sidebar_position: 11
-last_updated: 2026-11-20
+last_updated: 2026-12-22
 description: Bridge your mesh to the internet — MQTT broker setup, encryption layers, and map reporting.
 parent: User Guide
 ---
@@ -65,6 +65,9 @@ broker's access-control list is the usual cause.
 distinguishes the failure modes: the hostname not resolving, the TCP connection being refused,
 TLS failing, the attempt timing out, or the broker rejecting your credentials with a reason.
 
+On desktop, a broker whose certificate comes from a private certificate authority works once that
+authority is trusted by the operating system. Restart the app after adding the authority.
+
 In the web app, the browser reaches a broker only over WebSocket. With a bare broker address,
 the default `mqtt.meshtastic.org` included, **Test connection** and **Find topics near you** stop
 with "A browser reaches MQTT only over WebSocket. Set the broker address to its wss:// URL.", and
@@ -80,8 +83,8 @@ around you, with the number of nodes heard on each.
 
 - **Near you** lists the region, then the country when the broker shows it in use (`msh/EU_868/DE`),
   then your state or province and city, named from the node's position or, failing that, the
-  phone's location. The phone's geocoder turns the location into place names; the location itself
-  never reaches the broker. Community roots whose names don't say where they are (`msh/US/DMV`)
+  location of the phone or computer you use. Place names come from that device's geocoder where it has
+  one (Android), which may look them up online; the location itself never reaches the broker. Community roots whose names don't say where they are (`msh/US/DMV`)
   follow when they serve your area, from a directory the app refreshes from the Meshtastic API.
 - **Active topics** lists every other root heard. Roots under your state or city come first, then
   roots in neighboring states, then the rest.
@@ -105,7 +108,9 @@ The community maintains a public broker at `mqtt.meshtastic.org`. This is intend
 
 When this app relays MQTT for the node, connections to that broker always use TLS on port 8883 even if **TLS Enabled** is off. That upgrade is the app's own, and the switch says so. A node that reaches the broker over its own Wi-Fi or Ethernet forces nothing: it uses **TLS Enabled** as stored, so turn it on yourself or the node connects in the clear on port 1883. For any other broker the toggle decides in both cases. A port written in the address, as in `broker.example.com:8884`, is kept; without one, TLS uses port 8883 and plain connections use 1883.
 
-> 🔒 **Privacy:** Messages on the public broker are readable by anyone subscribed. Always use channel encryption for private communications.
+:::info[Privacy]
+Messages on the public broker are readable by anyone subscribed. Always use channel encryption for private communications.
+:::
 
 ### Private Broker
 
@@ -124,7 +129,9 @@ Turning it on opens a consent card. Turn on **I agree.** and choose a **Map Publ
 
 Reports appear at [meshmap.net](https://meshmap.net) and similar community map services.
 
-> 🔒 **Privacy:** A map report is readable by anyone subscribed to the broker. Leave **Map Reporting** off if you do not want your approximate location published.
+:::info[Privacy]
+A map report is readable by anyone subscribed to the broker. Leave **Map Reporting** off if you do not want your approximate location published.
+:::
 
 ## Uplink vs Downlink
 
@@ -149,7 +156,9 @@ Understanding the layered encryption model:
 2. **Encryption Enabled** (the module setting) decides which copy of the packet the gateway publishes — it is not an extra layer. Leave it on and the broker receives the packet still encrypted with your channel key. Turn it off and the gateway publishes the decrypted packet, so anyone subscribed to the topic reads your messages in the clear. Turn it off only when you own the broker and want plain payloads for a dashboard.
 3. **TLS** encrypts the TCP connection to the broker itself, preventing network-level eavesdropping.
 
-> 🔒 **Security:** The default public channel has a well-known key. Messages on the default channel sent via MQTT are effectively **unencrypted** — anyone can decode them. Always use a custom PSK for private communications.
+:::warning[Security]
+The default public channel has a well-known key. Messages on the default channel sent via MQTT are effectively **unencrypted** — anyone can decode them. Always use a custom PSK for private communications.
+:::
 
 ## Best Practices
 

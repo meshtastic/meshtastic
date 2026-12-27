@@ -30,7 +30,7 @@ The primary structured data store:
 - Full-text message search is backed by an FTS5 content table (`PacketFts`) over `Packet`, kept in sync by Room-managed triggers
 - `DatabaseManager` keeps one Room database per connected device, with LRU eviction
 - A file database keeps Room's default connection pool: one writer and several readers in WAL, so the query an observed Flow re-runs after a write reads beside the next write. A guarded Flow that produces no first emission in time throws a `DbFlowStalledException`, which `DatabaseManager` recovers by replacing the pool. In-memory test databases use a single connection
-- `DatabaseBackupService` exports a device's database to a file the user picks, and stages a validated restore that replaces the database the next time it opens; a restore is never applied to an open database. `DatabaseBackup.SCHEMA_VERSION` must equal the `@Database` version, and a `jvmTest` checks that
+- `DatabaseBackupService` exports a device's database to a file the user picks, and stages a validated restore that replaces the database the next time it opens; a restore is never applied to an open database. `DatabaseBackup.SCHEMA_VERSION` must equal the `@Database` version, and a `test@jvm` checks that
 
 ### What's Stored in Room
 
@@ -61,7 +61,9 @@ The primary structured data store:
 | `SignalSurveySessionEntity` | One signal survey session |
 | `SignalSampleEntity` | One signal survey reading, deleted with its session |
 
-> ℹ️ **Note:** Waypoints are stored within the `Packet` entity (the `port_num` field distinguishes packet types), alongside a `channel` index recording which channel each packet used. Telemetry isn't a `Packet`: `MeshLogRepository.getTelemetryFrom` reads it from `MeshLog`. Channel *configuration* (names and LoRa settings) lives separately, in `ChannelSetEntity`.
+:::note
+Waypoints are stored within the `Packet` entity (the `port_num` field distinguishes packet types), alongside a `channel` index recording which channel each packet used. Telemetry isn't a `Packet`: `MeshLogRepository.getTelemetryFrom` reads it from `MeshLog`. Channel *configuration* (names and LoRa settings) lives separately, in `ChannelSetEntity`.
+:::
 
 ## DataStore Preferences
 

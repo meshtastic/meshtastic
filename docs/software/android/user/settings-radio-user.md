@@ -1,7 +1,7 @@
 ---
 title: Settings — Radio & User
 sidebar_position: 7
-last_updated: 2026-11-20
+last_updated: 2026-12-18
 description: Configure your node hardware, LoRa presets, user profile, position sharing, power management, and security.
 parent: User Guide
 ---
@@ -42,7 +42,7 @@ On **Settings → User**. The screen also shows the read-only **Node ID** and **
 
 | Setting | Description | Default |
 |---------|-------------|---------|
-| Licensed amateur radio (Ham) | Turn on if you hold an amateur radio license. Turning it on is staged behind a confirmation dialog, because licensed mode removes the channel encryption keys and sends all traffic as plaintext. On your own node it then relabels **Long Name** as **Call sign** (up to 7 characters) and adds a separate, optional **Long Name** that is appended to the call sign. Over remote admin the field stays **Long Name** | Off |
+| Licensed amateur radio (Ham) | Turn on if you hold an amateur radio license. Turning it on is staged behind a confirmation dialog, because licensed mode removes the channel encryption keys and sends all traffic as plaintext. On firmware that signs packets, the summary adds that a signed NodeInfo ties your call sign to your node key without proving you hold the license, and that signing detects changes but does not make traffic private or stop replay. On your own node it then relabels **Long Name** as **Call sign** (up to 7 characters) and adds a separate, optional **Long Name** that is appended to the call sign. Over remote admin the field stays **Long Name** | Off |
 | Long Name | The name your node broadcasts. Up to 24 bytes on firmware 2.8 or newer, and 39 on older firmware. To rename another node only on this device, see [Display names](nodes.md#display-names) | Set by the firmware |
 | Short Name | Up to four characters | Set by the firmware |
 | Status Message | A short, public free-text status other nodes display alongside your node, up to 80 bytes, cleared with the **✕** in the field. The node broadcasts it to the mesh when you change it and again every 12 hours. Needs firmware 2.7.20 or newer, and is absent otherwise | Empty |
@@ -70,14 +70,16 @@ On **Settings → Device configuration → Device**. These settings set the node
 | Double Tap as Button | Treat a double tap on a supported accelerometer as a button press | Off |
 | Node Info Broadcast Interval | How often the node re-announces itself. A dropdown of fixed intervals: **Unset**, then 3 to 72 hours | 3 hours |
 | Rebroadcast Mode | Which packets the node relays: **All**, **All Skip Decoding**, **Local Only**, **Known Only**, **None**, or **Core Portnums Only**. The description of the selected mode appears under the field. **None** isn't allowed with the Router roles | All |
-| Time Zone | POSIX time-zone string for dates on the node's screen and in its log. **Use phone time zone** fills it from this phone, and the **✕** clears it | Empty |
+| Time Zone | POSIX time-zone string for dates on the node's screen and in its log. **Use this device's time zone** fills it from the phone or computer running the app, and the **✕** clears it | Empty |
 | Triple Click Ad Hoc Ping | Send a position on the primary channel when the user button is triple-clicked | On |
 
 ## LoRa Config
 
 On **Settings → LoRa**. These settings decide where and how the node transmits. Region, preset and the manual modem settings are on the **Options** card. The rest are on **Advanced**.
 
-> ⚠️ **Important:** Operating without the correct region may violate local radio regulations. See the [region configuration guide](https://meshtastic.org/docs/getting-started/initial-config) on meshtastic.org for details.
+:::info[Important]
+Operating without the correct region may violate local radio regulations. See the [region configuration guide](https://meshtastic.org/docs/getting-started/initial-config) on meshtastic.org for details.
+:::
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -97,6 +99,7 @@ On **Settings → LoRa**. These settings decide where and how the node transmits
 | Spread Factor | Manual mode only: 5 to 12. Higher spreads further but slower. On SX127x (RF95) radios the firmware doesn't accept 5 or 6 and uses 11 instead | From preset |
 | Transmit Enabled | Turning this off makes the node receive-only | On |
 | Transmit Power | In dBm. 0 uses the highest power legal for the region, which suits most nodes | 0 (region max) |
+| Transparent Mode | Makes the node a raw LoRa modem for another program such as meshtasticd. The app asks you to confirm before turning it on, because messaging, positions, node updates and remote admin stop working from the app while it is on. You can change it only on the node you are connected to; a remote node that has it on shows it read-only, because remote admin does not reach a node in transparent mode. Firmware that does not support it ignores the setting, and the save says so. See [Transparent mode](connections.md#transparent-mode) | Off |
 | Use Preset | Turn it off to set **Spread Factor**, **Coding Rate** and **Bandwidth** by hand instead of taking them from the modem preset | On |
 
 The preset list is also filtered to what your region legally permits, so a preset allowed in one
@@ -181,7 +184,7 @@ On **Settings → Device configuration → Position**. These settings decide whe
 | Setting | Description | Default |
 |---------|-------------|---------|
 | Broadcast Interval | The longest the node goes without broadcasting its position: **Unset**, or 1 minute to 72 hours | 1 hour |
-| Fixed Position | Broadcast a manually entered **Latitude**, **Longitude** and **Altitude** instead of a live GPS fix. **Set from current phone location** fills them in | Off |
+| Fixed Position | Broadcast a manually entered **Latitude**, **Longitude** and **Altitude** instead of a live GPS fix. **Set from this device's location** fills them in from the phone or browser running the app | Off |
 | GPS Enable GPIO / GPS Receive GPIO / GPS Transmit GPIO | Advanced: the pins an add-on GPS module is wired to. Hidden on boards whose maker wired the GPS, unless a pin already holds a value | 0 |
 | GPS Mode | **Enabled**, **Disabled**, or **Not Present**. Hidden while **Fixed Position** is on | Depends on the hardware |
 | Minimum Distance | In meters. With **Smart Position** on, how far you must move before a broadcast is considered | 100 m |
@@ -210,7 +213,9 @@ On **Settings → Device configuration → Power**. These settings trade battery
 On **Settings → Device configuration → Network**, on nodes with Wi-Fi or Ethernet. When the node is
 on a network, a **Current connections:** card at the top shows its **Wi-Fi IP:** or **Ethernet IP:**.
 
-> ⚠️ **Warning:** Turning on **WiFi Enabled** or **Ethernet Enabled** ends the Bluetooth connection between your phone and the node. Reconnect over the network afterwards from the [Connections](connections.md) screen, or turn Wi-Fi off again from the node's own screen or over USB. Saving this screen also always reboots the node.
+:::warning
+Turning on **WiFi Enabled** or **Ethernet Enabled** ends the Bluetooth connection between your phone and the node. Reconnect over the network afterwards from the [Connections](connections.md) screen, or turn Wi-Fi off again from the node's own screen or over USB. Saving this screen also always reboots the node.
+:::
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -259,8 +264,10 @@ On **Settings → Security**. The screen is grouped into cards: **Packet authent
 Lockdown encrypts the device's storage and requires a passphrase for each connection. It needs
 supporting firmware; the row doesn't appear otherwise.
 
-> ⚠️ **Warning:** There is no passphrase recovery. Losing it means erasing the device to get it
-> back, which destroys its keys, channels and settings.
+:::warning
+There is no passphrase recovery. Losing it means erasing the device to get it
+back, which destroys its keys, channels and settings.
+:::
 
 Enabling it asks you to set and confirm a passphrase, and to acknowledge that **it locks the debug
 (SWD) port on hardware where the lockout takes effect**. That part isn't reversible from the app.
