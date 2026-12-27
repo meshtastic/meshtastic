@@ -9,7 +9,7 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import { DeviceImage } from "@site/src/components/DeviceImage";
 
-The T-Echo devices by LILYGO® pair a low-power nRF52840 micro-controller with an e-ink or OLED display and a GNSS receiver, in a pocket-sized case with a battery.
+The T-Echo devices by LILYGO® pair a low-power nRF52840 micro-controller with an e-ink or OLED display, in a pocket-sized form. All but the T-Echo Lite include a battery and a GNSS receiver.
 
 Further information on the LILYGO® T-Echo devices can be found on LILYGO®'s [GitHub page](https://github.com/Xinyuan-LilyGO/LilyGO-T-Echo).
 
@@ -21,6 +21,7 @@ values={[
 {label: 'T-Echo', value: 't-echo'},
 {label: 'T-Echo Plus', value: 't-echo-plus'},
 {label: 'T-Echo Card', value: 't-echo-card'},
+{label: 'T-Echo Lite', value: 't-echo-lite'},
 ]}>
 
 <TabItem value="t-echo">
@@ -158,6 +159,42 @@ The T-Echo Card is a thin, card-shaped Meshtastic node with a built-in solar pan
 - Purchase Links:
   - International
     - [LilyGO](https://msh.to/t-echo-card/)
+
+</TabItem>
+
+<TabItem value="t-echo-lite">
+
+## T-Echo Lite
+
+<DeviceImage device="techo_lite.svg" alt="LILYGO T-Echo Lite" size="lg" center />
+
+The T-Echo Lite is a smaller version of the T-Echo with a 1.22" e-ink display. The GNSS receiver is optional, and the battery is supplied separately.
+
+### Specifications
+
+- **MCU**
+  - nRF52840 (Bluetooth BLE 5.0)
+- **LoRa Transceiver**
+  - Semtech SX1262
+- **Frequency options**
+  - 400–520 MHz
+  - 830–945 MHz
+- **Navigation Module**
+  - Optional L76K GNSS receiver (Supports GPS, BeiDou, GLONASS & QZSS)
+- **Display**
+  - 1.22" e-ink, 176 x 192
+- **Motion Sensor**
+  - ICM-20948 IMU
+
+### Features
+
+- Two buttons.
+- 5 V solar input that charges the battery.
+
+### Resources
+
+- Firmware file: `firmware-t-echo-lite-X.X.X.xxxxxxx.uf2`
+- Further information is in the [T-Echo Lite guide on the LILYGO wiki](https://wiki.lilygo.cc/products/t-echo-series/t-echo-lite/).
 
 </TabItem>
 

@@ -19,7 +19,9 @@ queryString="repeater"
 defaultValue="repeater"
 values={[
 {label: 'Repeater', value: 'repeater'},
-{label: 'Repeater Mini', value: 'repeater-mini'}
+{label: 'Repeater Mini', value: 'repeater-mini'},
+{label: 'Repeater Mini V2', value: 'repeater-mini-v2'},
+{label: 'Repeater Mini V2 HP', value: 'repeater-mini-v2-hp'}
 ]}>
 
 <TabItem value="repeater">
@@ -109,6 +111,73 @@ The WisMesh Repeater Mini is a compact and portable Meshtastic device designed f
     - [Hexaspot](https://msh.to/hexaspot-wismesh-repeater-mini/)
 
 ![RAK WisMesh Repeater Mini](/img/hardware/rak/wismesh-repeater-mini.webp)
+
+</TabItem>
+
+<TabItem value="repeater-mini-v2">
+
+## WisMesh Repeater Mini V2
+
+The WisMesh Repeater Mini V2 (RAK10728) is a solar-powered Meshtastic device for outdoor use, with a transmit power of up to 22 dBm. Compared with the first Repeater Mini, it adds a waterproof USB-C connector and optional GPS.
+
+- **Base Board:**
+  - [RAK19003](/docs/hardware/devices/rak-wireless/wisblock/base-board/?rakbase=RAK19003)
+- **MCU**
+  - [RAK4631 (nRF52840)](/docs/hardware/devices/rak-wireless/wisblock/core-module?rakcore=RAK4631)
+    - Bluetooth BLE 5.0
+    - Very low power consumption
+- **LoRa Transceiver:**
+  - SX1262
+- **IP67 Connectors:**
+  - RP-SMA
+  - USB-C
+
+### Features
+
+- IP67 Unify Enclosure with integrated solar panel
+- 3200 mAh battery
+- Optional GPS
+- Multiple mounting options (wall or pole)
+- WisMesh Blade Antenna
+
+### Resources
+
+- Firmware file: `firmware-rak_wismesh_repeater_mini-X.X.X.xxxxxxx.uf2`
+- Further information on the WisMesh Repeater Mini V2 can be found on the [RAK Documentation Center](https://docs.rakwireless.com/product-categories/meshtastic/wismesh-repeater-mini-v2/overview/).
+
+</TabItem>
+
+<TabItem value="repeater-mini-v2-hp">
+
+## WisMesh Repeater Mini V2 HP
+
+The WisMesh Repeater Mini V2 HP (RAK10729) is the high-power version of the Repeater Mini V2, with a transmit power of up to 1 W (30 dBm). It does not support GPS.
+
+- **Base Board:**
+  - [RAK19007](/docs/hardware/devices/rak-wireless/wisblock/base-board/?rakbase=RAK19007)
+- **MCU**
+  - RAK3401 (nRF52840)
+    - Bluetooth BLE 5.0
+    - Very low power consumption
+- **LoRa Transceiver:**
+  - RAK13302 1W LoRa Module
+    - Semtech SX1262 transceiver
+    - SKY66122 power amplifier (1W / 30 dBm)
+- **IP67 Connectors:**
+  - RP-SMA
+  - USB-C
+
+### Features
+
+- IP67 Unify Enclosure with integrated solar panel
+- 3200 mAh battery
+- Multiple mounting options (wall or pole)
+- WisMesh Blade Antenna
+
+### Resources
+
+- Firmware file: `firmware-rak_wismesh_repeater_mini_hp-X.X.X.xxxxxxx.uf2`
+- Further information on the WisMesh Repeater Mini V2 HP can be found on the [RAK Documentation Center](https://docs.rakwireless.com/product-categories/meshtastic/wismesh-repeater-mini-v2/overview/).
 
 </TabItem>
 </Tabs>
