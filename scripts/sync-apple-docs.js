@@ -499,11 +499,15 @@ function ensureFrontmatter(content, filename) {
   }
 
   // The Apple app's docs search reads `keywords: noise, snr`; Docusaurus fails
-  // the build unless keywords is an array. Existing arrays are left alone.
-  block = block.replace(/^keywords[ \t]*:[ \t]*([^\s[].*)$/m, (_, value) => {
-    const keywords = value
+  // the build unless keywords is an array. Existing arrays are left alone,
+  // including block lists with a comment after `keywords:`.
+  block = block.replace(/^keywords[ \t]*:[ \t]*([^\s[#].*)$/m, (_, value) => {
+    // Unwrap a fully quoted value, or drop a trailing comment from a plain one.
+    const quoted = value.match(/^(["'])((?:(?!\1).)*)\1\s*(?:#.*)?$/);
+    const list = quoted ? quoted[2] : value.replace(/\s+#.*$/, "");
+    const keywords = list
       .split(",")
-      .map((k) => k.trim().replace(/^(["'])(.*)\1$/, "$2"))
+      .map((k) => k.trim())
       .filter(Boolean);
     return `keywords: ${JSON.stringify(keywords)}`;
   });
