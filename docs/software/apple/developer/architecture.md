@@ -66,6 +66,13 @@ theme values, including primary, secondary, and accent colors. Per-device databa
 preserve it; a full app-data reset removes it. Executable OTA artifact URLs are deliberately
 outside this model and require the separate signed event OTA contract.
 
+`MaintenanceUf2ManifestStore` (nRF52 bootloader and factory-erase images) is in memory, not
+SwiftData. It starts from the bundled `maintenance_uf2.json`, decoded and validated the same way as
+the `resource/maintenanceUf2` fetch that later replaces it; a bundled copy that fails leaves it
+empty, which refuses every upgrade and erase. `scripts/sync_api_seeds.py` refreshes that file,
+`event_firmware.json`, `mqtt_roots.json` and `urls.json` nightly and keeps the bundled copy when a
+response fails its guard.
+
 ## Services
 
 Application services that are not tied to radio connectivity live in `Meshtastic/Services/`.
@@ -77,6 +84,10 @@ Application services that are not tied to radio connectivity live in `Meshtastic
 | `MarkdownConverter.swift` | GFM-compatible markdown→HTML converter. Supports headings, paragraphs, lists, code fences, inline code, tables, links, images, HTML passthrough (`<picture>`, `<img>`), blockquote callouts (tip/warning), bold, italic, strikethrough, horizontal rules, and `.md` → `.html` link rewriting. Strips YAML front matter and Jekyll inline attributes. |
 | `DocsTranslationUploader.swift` | Automatically commits translated `.md` files to `meshtastic/translations` repo after background prefetch completes. Performs read-only checks against `meshtastic/meshtastic` and `meshtastic/translations` (no auth), then commits via GitHub Contents API using a fine-grained PAT from `Secrets.json`. Per-file tracking enables retry of failed uploads. |
 | `CommunityTranslationFetcher.swift` | Downloads existing community translations from the GitHub Pages CDN feed (`index.json`) before falling back to on-device translation. Fetches `nav-labels.json` and `search-index.json` for translated UI strings and search keywords. Builds a pre-rendered translated folder so `DocBundle` can load translated pages directly. |
+
+## App Updates
+
+`Meshtastic/Model/AppUpdate/AppUpdateChecker.swift` (`AppUpdateChecker.shared`, main actor) looks the app up on Apple's public `itunes.apple.com/lookup` endpoint at most once a day, on iPhone and iPad App Store builds only (not Mac, visionOS, TestFlight or debug). The last lookup time, the release it returned and the version the sheet was last shown for are stored in `UserDefaults` (`appUpdateLastCheck`, `appUpdateLatestRelease`, `appUpdateShownVersion`). `ContentView` shows `AppUpdateSheet` once per version when nothing else is being presented, and `Settings` shows an Update Available row while `available` is set. `AppUpdateRule` holds the version comparison and is unit tested.
 
 ## Protobufs
 

@@ -17,7 +17,7 @@ The Meshtastic app connects to your radio over Bluetooth Low Energy (BLE). You c
 
 The app remembers your preferred device and reconnects automatically when the radio is in range.
 
-A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). **Set Up Radio** on the Connect screen opens it again any time; see [Getting Started](getting-started.md#step-3-set-up-your-radio).
+A radio that connects with no LoRa region set opens the radio setup flow (region, preset and name, and on firmware 2.8 status and nearby meshes). **Set Up Radio** on the Connect screen opens it again any time, and reads **Edit Radio Settings** once the radio has a region; see [Getting Started](getting-started.md#step-3-set-up-your-radio).
 
 ## Connecting from a QR Code or NFC Tag
 
@@ -59,6 +59,8 @@ The same **Widgets** sheet lists the Meshtastic Home Screen and Lock Screen widg
 
 Every widget has settings. On the Home Screen, touch and hold it and choose **Edit Widget**. On the Lock Screen, touch and hold it, tap **Customize**, then **Lock Screen**, and tap the widget.
 
+Tapping a widget that shows a node opens that node's details. If the node has since been removed from the app, it opens the node list instead.
+
 - **Mesh Status**: **Readings** picks what the small size shows and in what order, up to six of nodes online, battery, channel utilization, airtime, unread messages, uptime, and packets sent, received and relayed, and duplicates.
 - **Node Tracker**: the node, and on the small size **Readings Shown**, 2, 3, 6 or 8 of the node's telemetry readings under its battery and signal.
 - **Messages**: **Show** picks all messages, direct messages or one channel, and **Unread Only** leaves out what you've read.
@@ -69,13 +71,15 @@ The small Node Map and Trace Route widgets draw the map across the whole widget,
 
 A Node Tracker widget keeps showing the node it's set to, however long ago the node was heard. If that node is deleted, or you switch to a radio that doesn't have it, the widget keeps its name and says it's no longer in your node list; edit the widget, as above, to choose another node, or it fills in again when the node is next heard. Deleting a node that's on a Node Tracker widget says so in the confirmation.
 
-A Telemetry widget shows one node's sensor readings, using the same tiles as the node's details: environment readings such as temperature, humidity and pressure, air quality (PM1.0, PM2.5, PM10 and CO2) and power channels, named with the node's channel labels. It shows every reading the node reports. Touch and hold it and choose **Edit Widget** to pick the node (only nodes that have sent these readings are listed, your connected radio first), and add any readings you don't want to **Hidden Readings**. On the small size, **Readings Shown** picks 2, 3, 6 or 12 readings; more fit on a screen that draws widgets larger, like a home view. The medium size shows the first four, and the large size four at a time: when there are more, tap the page button in its corner to see the rest. The extra large portrait size (iOS 27 and Apple Vision Pro) fits up to six readings to the whole widget and pages beyond that, and on Apple Vision Pro the extra large size shows eight at a time. A reading the node no longer sends shows a dash, and when the newest reading is more than two hours old, the line under the tiles turns orange and says so; the small size shows that line only then, giving its room to the tiles. Tap the widget to open the node's Environment Metrics Log.
+A Telemetry widget shows one node's sensor readings, using the same tiles as the node's details: environment readings such as temperature, humidity and pressure, air quality (the AQI and VOC index, CO2, then PM1.0, PM2.5 and PM10) and power channels, named with the node's channel labels. It shows every reading the node reports. Touch and hold it and choose **Edit Widget** to pick the node (only nodes that have sent these readings are listed, your connected radio first), and add any readings you don't want to **Hidden Readings**. On the small size, **Readings Shown** picks 2, 3, 6 or 12 readings; more fit on a screen that draws widgets larger, like a home view. The medium size shows the first four, and the large size four at a time: when there are more, tap the page button in its corner to see the rest. The extra large portrait size (iOS 27 and Apple Vision Pro) fits up to six readings to the whole widget and pages beyond that, and on Apple Vision Pro the extra large size shows eight at a time. A reading the node no longer sends shows a dash, and when the newest reading is more than two hours old, the line under the tiles turns orange and says so; the small size shows that line only then, giving its room to the tiles. Tap the widget to open the node's Environment Metrics Log. The AQI, IAQ and VOC tiles show the value, a bar with a dot at the value, and the category, as in node details; the AQI shows only while it is current, as on the node list. An index comes before the raw readings it sums up, and while it shows those readings are left out: PM1.0, PM2.5 and PM10 behind the AQI, which is worked out from PM2.5, and gas resistance behind the IAQ. Turn on **Raw Readings** in Edit Widget to show them as well; hiding an index under **Hidden Readings** also brings its raw readings back.
 
 ## Managing Multiple Radios
 
 You can pair multiple radios but only one is active at a time. Switch between them by tapping a different device in the Connect view.
 
-When you switch radios, the app restores the last saved local database for that radio if one exists, then reconnects and resumes syncing with the newly active device. After the new radio finishes its initial config handshake, the app first reapplies the bundled Meshtastic hardware catalog that ships with the app, then refreshes the same catalog from the Meshtastic API in the background so hardware names, images, and firmware-target metadata stay current.
+When you switch to a different radio, the app restores the last saved local database for that radio if one exists, then reconnects and resumes syncing with the newly active device. After the new radio finishes its initial config handshake, the app first reapplies the bundled Meshtastic hardware catalog that ships with the app, then refreshes the same catalog from the Meshtastic API in the background so hardware names, images, and firmware-target metadata stay current.
+
+If you connect to the same radio another way, such as by its IP address instead of its hostname, the app keeps its messages and nodes as they are.
 
 ## BLE Signal Strength
 
@@ -112,9 +116,3 @@ The app displays the Bluetooth signal strength of nearby devices during scanning
 **Apple Vision Pro: pairing stops where the PIN would go**
 - visionOS can't enter a Bluetooth PIN, so a radio set to a Random or Fixed PIN can't pair with the headset. The Connect screen says so when it happens.
 - Set the radio's Bluetooth pairing mode to **No PIN (Just Works)** from another device (Settings → Bluetooth in the app on an iPhone, iPad or Mac), then connect again.
-
----
-
-:::tip Connected Radio
-Swipe left to disconnect. Long press for more options, such as powering off the radio (you'll be asked to confirm).
-:::

@@ -71,6 +71,8 @@ bash scripts/build-docs.sh --output Meshtastic/Resources/docs
 
 Commit the regenerated files under `Meshtastic/Resources/docs/` with your PR.
 
+In-app search matches page titles and each page's keywords, which are the 30 most frequent words on the page. To keep a word searchable whatever else the page says, add it to the page's front matter, for example `keywords: noise`; separate several with commas.
+
 To add a place for the Apple Vision Pro cinema, see [Cinema Environments](cinema-environments.md).
 
 ## Branch Naming
