@@ -466,6 +466,7 @@ function rewriteInternalDocLinks(content, dRelPath, knownDestMdPaths) {
  * Ensure Jekyll / generic frontmatter is Docusaurus-compatible.
  * - If there is no `title` field, derive one from the filename.
  * - Converts `nav_order` → `sidebar_position` (Docusaurus uses the latter).
+ * - Converts comma-separated `keywords` → a YAML array (Docusaurus requires one).
  * - Strips Jekyll-only fields: `has_children`, `layout`.
  */
 function ensureFrontmatter(content, filename) {
@@ -496,6 +497,16 @@ function ensureFrontmatter(content, filename) {
   if (/^nav_order\s*:/m.test(block) && !/^sidebar_position\s*:/m.test(block)) {
     block = block.replace(/^nav_order(\s*:\s*\d+\s*)$/m, "sidebar_position$1");
   }
+
+  // The Apple app's docs search reads `keywords: noise, snr`; Docusaurus fails
+  // the build unless keywords is an array. Existing arrays are left alone.
+  block = block.replace(/^keywords[ \t]*:[ \t]*([^\s[].*)$/m, (_, value) => {
+    const keywords = value
+      .split(",")
+      .map((k) => k.trim().replace(/^(["'])(.*)\1$/, "$2"))
+      .filter(Boolean);
+    return `keywords: ${JSON.stringify(keywords)}`;
+  });
 
   // Remove Jekyll-only fields that are meaningless or cause noise in Docusaurus.
   block = block.replace(/^has_children\s*:.*\n?/m, "");
