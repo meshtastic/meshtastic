@@ -5,13 +5,27 @@ sidebar_label: MeshPocket
 sidebar_position: 5
 ---
 
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
 import { DeviceImage } from "@site/src/components/DeviceImage";
+
+<Tabs
+groupId="heltec"
+queryString="heltec"
+defaultValue="meshpocket"
+values={[
+{label: 'MeshPocket', value: 'meshpocket'},
+{label: 'MeshPocket V2', value: 'meshpocket-v2'}
+]}>
+<TabItem value="meshpocket">
+
+## MeshPocket
 
 <DeviceImage device="heltec_mesh_pocket.svg" alt="Heltec MeshPocket" size="xl" center />
 
 MeshPocket, made by [Heltec](/docs/hardware/devices/heltec-automation/), is a compact and portable device that combines QI2 magnetic wireless charging with an integrated low-power Meshtastic device based on the nRF52840 MCU and a 2.13" e-ink display. Available with either a 5000 or 10000 mAh battery, it is designed for everyday use, outdoor exploration, and reliable off-grid messaging.
 
-## Specifications
+### Specifications
 
 - **MCU:**
   - nRF52840
@@ -56,3 +70,56 @@ To flash firmware on the Heltec MeshPocket, you must use the included magnetic p
 - [Heltec MeshPocket Datasheet](https://resource.heltec.cn/download/MeshPocket/datasheet/MeshPocket_1.0.1.pdf)
 
 ![Heltec MeshPocket](/img/hardware/heltec/meshpocket.webp)
+
+</TabItem>
+
+<TabItem value="meshpocket-v2">
+
+## MeshPocket V2
+
+<DeviceImage device="heltec-mesh-pocket-v2.svg" alt="Heltec MeshPocket V2" size="xl" center />
+
+The MeshPocket V2 is a 10000 mAh Qi2 magnetic power bank with a built-in Meshtastic node. It pairs an nRF52840 MCU and a Semtech SX1262 transceiver with a 1.08-inch color display and GNSS.
+
+### Specifications
+
+- **MCU:**
+  - nRF52840
+    - Bluetooth 5.0
+- **LoRa Transceiver:**
+  - Semtech SX1262
+- **Frequency Options:**
+  - 863 - 870 MHz
+  - 902 - 928 MHz
+- **Navigation Module:**
+  - UC6580 GNSS
+- **Display:**
+  - 1.08" color TFT, 128 x 220
+- **Battery Capacity:**
+  - 10000 mAh
+- **Connectors:**
+  - 2 x USB-C
+- **Size and Weight:**
+  - 104.5 x 74 x 13.9 mm (4.11 x 2.91 x 0.55 in)
+  - 193 g (6.8 oz)
+
+### Features
+
+- Qi2 magnetic wireless charging up to 15 W.
+- Pass-through charging.
+- On-screen power bank status, including battery level and port state.
+
+### Flashing
+
+Connect the USB-C 2 port to your computer to flash firmware. USB-C 1 is for charging only. The MeshPocket V2 doesn't use the magnetic pogo pin cable that the MeshPocket needs.
+
+### Resources
+
+- Firmware file: `firmware-heltec-mesh-pocket-v2-X.X.X.xxxxxxx.uf2`
+- Purchase links
+  - International
+    - [Heltec Site](https://msh.to/heltec-mesh-pocket-v2/)
+
+</TabItem>
+
+</Tabs>
