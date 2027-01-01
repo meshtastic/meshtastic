@@ -14,13 +14,12 @@ Technical documentation for contributing to the Meshtastic Android and Desktop a
 
 Things that trip up first-time contributors — check these before requesting review:
 
-- **Formatting passes** — run `./gradlew spotlessApply` to auto-format, then verify with `spotlessCheck`
-- **Detekt passes** — run `./gradlew detekt detektTypeResolved` and fix all reported issues; the second task runs the rules that need the compile classpath
-- **All tests pass** — run `./gradlew test allTests` (both are needed: `test` covers Android-only modules, `allTests` covers KMP)
-- **Screenshot tests pass** — if you touched any Compose UI, run `./gradlew :screenshot-tests:validateDebugScreenshotTest` and update reference images if needed
+- **Formatting passes** — run `./kotlin do lintFormat` to auto-format, then verify with `./kotlin check lint`
+- **Detekt passes** — run `./kotlin check detekt` and fix all reported issues
+- **All tests pass** — run `./kotlin test -p jvm -p android`
 - **Protos are an external dependency** — protobuf models come from the `org.meshtastic:protobufs` Maven artifact (pinned in `gradle/libs.versions.toml`); change protos upstream and bump the version, never edit generated code locally
 - **Docs updated** — if you changed user-visible UI, update the corresponding page under `docs/en/user/`
-- **Previews updated** — if you changed UI composables, update the corresponding `*Previews.kt` file and the screenshot-test baselines
+- **Previews updated** — if you changed UI composables, update the corresponding `*Previews.kt` file
 - **Branch naming** — start the branch with `feat/`, `fix/`, `chore/`, `docs/`, `build/`, `ci/`, `refactor/`, `test/`, or `deps/`, or use a spec branch name; [Contributing](contributing.md) has the full rule
 
 ## What's New for Developers
@@ -30,6 +29,8 @@ Things that trip up first-time contributors — check these before requesting re
 **Month YYYY** — [Page or area](relative/path) — One sentence on what changed architecturally or procedurally.
 Keep the last 5–8 entries and trim older ones from the bottom.
 -->
+
+**December 2026** — [Codebase](codebase.md) — The build is the Kotlin Toolchain (`./kotlin`): modules are listed in `project.yaml` with a `module.yaml` each, source trees are `src` and `src@<platform>`, and the two Android apps are `apps/android-foss` and `apps/android-google`.
 
 **November 2026** — [Persistence](persistence.md) — A file database serves reads from Room's reader pool, and `MeshLog` has indexes for its per-node and per-type queries (schema version 68).
 
@@ -53,7 +54,7 @@ Keep the last 5–8 entries and trim older ones from the bottom.
 
 **August 2026** — Offline map-pack downloads are gated on `offlineMapsSupported`, since the MapLibre offline API compiles on Desktop but silently downloads nothing there.
 
-**August 2026** — New module `feature/map-maplibre`: the F-Droid flavor and Desktop now render every map surface (main map, node track, traceroute, discovery, inline mini-map) through `maplibre-compose` from one multiplatform module, and `osmdroid` is gone. The shared rules both renderers must agree on live in `feature/map` policy classes.
+**August 2026** — New module `feature/map-maplibre`: the FOSS flavor and Desktop now render every map surface (main map, node track, traceroute, discovery, inline mini-map) through `maplibre-compose` from one multiplatform module, and `osmdroid` is gone. The shared rules both renderers must agree on live in `feature/map` policy classes.
 
 <!-- DEV_WHATS_NEW_END -->
 

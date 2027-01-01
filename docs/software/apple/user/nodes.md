@@ -56,6 +56,10 @@ Each node is configured with a role that determines how it behaves on the mesh. 
 
 The full node row shows the circle avatar, battery level, encryption status, last-heard time, device role, signal strength, and log indicators all at once.
 
+A node that has set a status message shows it under its name, after a notes icon: up to two lines in the full row, one line in the compact row. The row shows a new status as soon as it arrives from the mesh or you save one.
+
+A node with a PM2.5 sensor also shows its US EPA air quality index under the battery level, for example **AQI 92**, with a dot in the category color (green for Good, yellow for Moderate, and so on up to Hazardous). It's the same NowCast AQI as the AQI tile in the node's details, worked out from the last 12 hours of PM2.5 readings and refreshed at most every two minutes. It shows only once there's enough recent history for a NowCast, and it goes away when that tile would: a NowCast needs readings in two of the last three clock hours, so the AQI hides at the top of the first hour where the node's readings no longer cover that, even with the list left open. In the compact row it sits in the icon strip and follows the **Log Icons** setting.
+
 The signal meter shown here (and on a node's detail screen) rates link quality from SNR relative to your radio preset — using your radio's recently reported noise floor when available — and the strength bar and the SNR text color always reflect the same rating. See [Signal Meter](signal-meter.md) for how it works.
 
 <picture>
@@ -120,6 +124,7 @@ Long-press any node in the list to access quick actions:
 - **Add to favorites / Remove from favorites** — star important nodes so they appear at the top of the list
 - **Mute notifications / Unmute** — silence alerts from this node
 - **Trace Route** — discover the path messages take to reach this node (see [Trace Routes](traceroute.md))
+- **Open Mesh View** — find the node through the camera (see [Mesh View](#mesh-view)); on an iPhone or iPad with a compass, for a node with a position
 - **Ignore / Remove from ignored** — hide this node from normal views
 - **Remove** — remove the node from your local database
 
@@ -198,9 +203,13 @@ For messageable nodes, use **Actions > Share Contact QR** to show a Meshtastic c
 
 ### Print a Contact as a Name Tag
 
-With a Niimbot D110 label printer, the contact share sheet also offers **Print Name Tag**. It prints the contact's QR code, names and node ID on a 12 mm die-cut label, laid out like a HELLO MY NODE IS name tag, so anyone can scan it to add the contact. The layout is the one meshtastic/labeltastic prints.
+With a Niimbot D110 or B1 label printer, the contact share sheet also offers **Print Name Tag**. On a D110 it prints the contact's QR code, names and node ID on a 12 mm die-cut label, laid out like a HELLO MY NODE IS name tag, so anyone can scan it to add the contact. The layout is the one meshtastic/labeltastic prints.
 
-Choose 30 or 40 mm labels to match the roll you have loaded. The first time, turn the printer on, close the Niimbot app, and pick the printer from the list; after that the sheet reconnects to it on its own. If the short name is a single emoji, it prints on the right like a pin, and the long name becomes the big line.
+Choose the label length to match the roll you have loaded: 30 or 40 mm on a D110, 30 or 70 mm on a B1. The first time, turn the printer on, close the Niimbot app, and pick the printer from the list; after that the sheet reconnects to it on its own. If the short name is a single emoji, it prints on the right like a pin, and the long name becomes the big line.
+
+A Niimbot B1 prints the name tag on a 50 × 30 mm die-cut label instead: a black HELLO MY NODE IS band across the top, the QR on the right, and the short name, long name and node ID on the left. On 50 × 70 mm labels it prints a landscape name tag like a stick-on one: a big HELLO over MY NODE IS, the long name across the label under it, the short name large beside the QR, and the node ID in a black strip along the bottom. The sheet knows which printer it's connected to and shows that printer's label; until a printer connects, it shows the label for the one you used last.
+
+For the radio you're connected to, the sheet also offers **Scan to Connect**: a label for the radio's case whose QR opens the "Connect to this device?" prompt in the Meshtastic app on another phone. It's laid out like the name tag, with a SCAN TO CONNECT band on every label length (the name tag's band starts at 40 mm; the 50 × 70 badge says SCAN over TO CONNECT), and its bottom line says how it connects: Bluetooth, or Wi-Fi or Ethernet with the radio's address. It's offered over Bluetooth when the radio reports the address it advertises on (firmware 2.8 and later on ESP32 and nRF52), and over a network connection. A serial connection gets none. When a radio connected over Bluetooth pairs with a fixed six-digit PIN, the code carries the PIN and the label says "PIN"; anyone who scans it can pair, so **Include PIN** lets you print it without. A network label never carries the PIN. The PIN is never printed as text. If the radio's network address is too long for the code to scan, the sheet says so instead of printing.
 
 ### Write a Contact to an NFC Tag
 
@@ -220,9 +229,13 @@ Importing a contact requires firmware 2.6.9 or later on the connected node.
 
 ### Air Quality
 
-Nodes with a particulate-matter or CO2 sensor — reporting the firmware's Air Quality telemetry — show an **Air Quality** section with the latest PM2.5, PM1.0, and PM10 readings in µg/m³ and CO2 in ppm. CO2 is marked Good under 1000 ppm, Stuffy under 2000, Poor under 5000, Unsafe under 30000, and Evacuate above that.
+Nodes with a particulate-matter, CO2 or gas sensor — reporting the firmware's Air Quality telemetry — show an **Air Quality** section: the indexes first (AQI, VOC and NOx), then CO2 in ppm, then the PM2.5, PM1.0 and PM10 readings in µg/m³. CO2 is marked Good under 1000 ppm, Stuffy under 2000, Poor under 5000, Unsafe under 30000, and Evacuate above that.
 
-An **Air Quality Metrics Log** entry appears under the node's logs, with a seven-day chart and table of the readings (configurable columns), a **Clear** action to delete stored readings, and **CSV export**. Particulates and CO2 are charted separately, so CO2's hundreds of ppm don't flatten the particulate lines.
+Sensirion gas sensors (SGP40, SGP41 and SEN5x) add a VOC index and, on the SGP41 and SEN5x, a NOx index. A node that reports only these still gets the section. The VOC index runs from 1 to 500, where 100 is the average the sensor has learned for its surroundings, so it shows how the air compares with usual rather than an absolute level. It is marked Normal up to 150, Elevated from 151 to 300 and High above that, the same bands the radio's screen uses; tap it for a legend. The NOx index has no published bands, so only the number shows.
+
+Once the node has sent PM2.5 readings in at least 2 of the last 3 hours, the section leads with an air quality index (AQI) tile: the value, a bar from Good to Hazardous with a dot at the value, and its category. It is the US EPA NowCast, a weighted average of up to the last 12 hours of PM2.5 that favors recent hours. Until there is enough history only the raw readings show, because a single reading isn't a fair measure of exposure. Tap the tile for a legend of the categories and their colors. The AQI is rechecked at the top of each hour, so the tile goes away while the screen is open if the node stops sending. IAQ in the Environment section and the VOC index use the same kind of tile, with their own bars and legends. The AQI uses the sensor's uncorrected "standard" PM2.5 reading, so in smoky air it can read higher than official AirNow figures.
+
+An **Air Quality Metrics Log** entry appears under the node's logs, with a seven-day chart and table of the readings (configurable columns), a **Clear** action to delete stored readings, and **CSV export**. Particulates and CO2 are charted separately, so CO2's hundreds of ppm don't flatten the particulate lines, and the VOC and NOx indexes share a chart of their own. Tap a value in the VOC column for the legend; each VOC point on the chart is colored by its band. The log also has an **AQI (NowCast)** chart and column, worked out from PM2.5. The table lists the AQI and the VOC and NOx indexes first, then CO2, then the particulate readings. Tap a value in the AQI column for the legend. Each value is the US EPA NowCast AQI at the time of that reading, from the 12 hours before it, and its dot is colored by AQI category. A reading has no AQI until two of the three latest hours have PM2.5 readings, so the first readings after the sensor starts or after a long gap are blank. While the log has an AQI, the PM1.0, PM2.5 and PM10 columns and chart lines start hidden, since the AQI, worked out from PM2.5, stands in for them; turn them on under **Config**, and they stay as you set them. The CSV export includes the AQI too, and the VOC and NOx indexes.
 
 The environment, air quality and power logs give each unit its own chart: temperature, humidity, pressure, light and so on are never drawn against one shared scale. Pressure uses a 100 hPa window, 950–1050 hPa near sea level, that moves with the readings for a node at altitude. Only readings the node actually sends are charted. The power log lists every channel that reports, up to eight, by the names you give them under **Label Channels**, and node details uses the same names.
 
@@ -253,6 +266,14 @@ For supported devices, the support tier is shown below the hardware name:
 ### 3D Model
 
 For many radios, the hardware image can turn into a 3D model of the device: tap the image, or the rotate button on it. Drag to turn the model and pinch to zoom; the photo button switches back to the picture. In the full-screen view, the info button shows the model's copyright notice: the models are Meshtastic's own, not covered by the app's GPL, and the devices, logos and marks they show belong to their makers. On iPhones and iPads that support augmented reality, and on Apple Vision Pro, the AR button places the model in the room around you at its real size. On an iPhone or iPad the model lands on the first table or floor the camera finds, turned to face you. **AR** and **Object** at the top switch between the model in the room and the model on its own, the share button sends the model's file, and the record button records the screen, then opens the recording to save or share. **Banana for Scale** stands a real-size banana on the table beside the model. A sideways drag turns the model on its surface. For the radio you're connected to, the model in the room also shows its live screen, with the radio's buttons under the camera view. Most models ship with the app and work offline; any that don't are downloaded the first time they're shown.
+
+### Mesh View
+
+On an iPhone or iPad with a compass, **Open Mesh View** in a node's details (or its row's menu in the node list) shows the node over the camera picture where it is, by its direction and height from you. Hold the phone up toward the horizon. The node's marker gives its distance, how far above or below you it is, and how old its position is; when it is out of view, the marker pins to the edge you would turn toward. A compass strip runs across the top with the node marked on it, and beside the close button are your heading and how accurate your own position is.
+
+The finder turns you toward the node with "Turn right" and "Tilt up" hints, a light tap for each step closer, and **On target** with a firm tap when the node is in the middle circle. When you are within the node's own position accuracy, the view says you are nearby instead.
+
+The view needs a GPS fix and the compass, and says so while it waits for them. If the heading is poor, move the phone in a figure eight to calibrate it. Without camera access, or when the phone gets very hot, the camera turns off and the view keeps working as a compass. It uses the battery quickly and warms the phone.
 
 ### Device Screen
 

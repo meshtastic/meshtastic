@@ -6,7 +6,7 @@ sidebar_position: 12
 
 # Cinema Environments
 
-On Apple Vision Pro, the [Cinema](../user/cinema.md) puts the app on a big screen inside a place: a search and rescue tent, a ham shack, a fire lookout, a castle tower, a city rooftop or a sky deck. Each place is a 360° image rendered in Blender from a Python script in `scripts/cinema/`, plus an anchors file that says where the app's screen and boards go. This page is for anyone who wants to add a place of their own.
+On Apple Vision Pro, the [Cinema](../user/cinema.md) puts the app on a big screen inside a place: a search and rescue tent, a ham shack, a fire lookout, a castle tower, a city rooftop or a sky deck. Each place is a 360° image rendered in Blender from a Python script, plus an anchors file that says where the app's screen and boards go. The scripts live in the `environments/` folder of [meshtastic/3d-assets](https://github.com/meshtastic/3d-assets), and the rendered images are copied into this repo. This page is for anyone who wants to add a place of their own.
 
 Open an issue describing the place first, and wait for a maintainer to add the `approved` label before building it.
 
@@ -43,7 +43,7 @@ A board is a plane passed to `anchor("<id>", plane, width, height)`. The plane's
 
 There are two ways in:
 
-- **A furnished tent.** Copy `scripts/cinema/sar_tent.py`, change its `furnish(layout)`, and call `tent_base.render(furnish)`. The tent shell, lights, windows, branding, dusk forest and the screen on the front wall come with it.
+- **A furnished tent.** In 3d-assets, copy `environments/sar_tent.py`, change its `furnish(layout)`, and call `tent_base.render(furnish)`. The tent shell, lights, windows, branding, dusk forest and the screen on the front wall come with it.
 - **A room of your own.** Write a `build()` that makes the room, its furniture, lights and boards, and calls `screen_anchor(center, rotation)`. Then call `room_base.render_room(build, "<hdri file>")`. `room_base.py` gives you the camera, the render settings, the anchors file and small helpers (`box`, `plane`, `cylinder`, `material`, …). For a screen on a side wall, `rotation` is `(math.pi / 2, 0, -side * math.pi / 2)`, with `side` 1 for the right wall and -1 for the left.
 
 A room of your own starts like this. Blender runs the script directly, so it has to add its own folder to the import path before it can import `room_base`:
@@ -64,14 +64,23 @@ def build():
     screen_anchor((0, 2.9, EYE_HEIGHT + 0.2), (math.pi / 2, 0, 0))
 
 
-render_room(build, "sunset_forest_4k.hdr")
+render_room(build, "sunset_forest_8k.hdr")
 ```
 
 Then:
 
-1. Add `environment <name>` at the end of `scripts/cinema/build.sh`. Use `build.sh --preview` for a quick 2048-wide render in `scripts/cinema/out/`, and `build.sh` for the full size. The full build writes `<name>.heic` and `<name>_anchors.json` into `Packages/CinemaContent`.
-2. Add a case to `CinemaEnvironment` in `Meshtastic/Helpers/Cinema/CinemaEnvironment.swift` with a localized title, `imageName` set to `<name>`, and placeholder colors for the backdrop shown if the image can't be loaded.
-3. List every asset's source in `scripts/cinema/README.md`.
+1. Add `environment <name>` to `environments/build.sh` in 3d-assets, after the other `environment` lines and before the last block, which copies the finished set into the app. Use `build.sh --preview` for a quick 2048-wide render in `environments/out/`, and `build.sh --apple <path to this checkout>` for the full size. The full build writes `<name>.heic` and `<name>_anchors.json` into `environments/out/Environments` and copies them into `Packages/CinemaContent` here.
+2. Add a case to `CinemaEnvironment` in `Meshtastic/Helpers/Cinema/CinemaEnvironment.swift`. The compiler asks for a value in these:
+   - `title`, localized, and `imageName`, set to `<name>`
+   - `statusBoardTitle`, `statusBoardEmptyTitle` and `statusBoardPortrait`, for the status board
+   - `siteKind`: what the place stands on in the downloaded maps, or nil
+   - `frontRotation`
+   - `placeholderColors`, for the backdrop shown if the image can't be loaded
+
+   The rest have a default and the compiler won't remind you, so check each: `skyImageName` and `clearSkyImageName` for a cutout, `sun`, `turnDialTitle` for a place that stands on a site, `hasScrolls`, and `isCutout` for a cutout that stands on no site.
+3. List every asset's source in `environments/README.md` in 3d-assets.
+
+That makes two pull requests: the script in 3d-assets, and the rendered image, anchors and `CinemaEnvironment` case here.
 
 The build fails if the scene has no screen, or if its HDRI isn't in `cache/`.
 
@@ -91,7 +100,7 @@ An environment built in more than one stone or color renders once per variant wi
 
 ## Rules for assets
 
-- Everything must be CC0 or your own work, with its source in `scripts/cinema/README.md`. No manufacturer logos or other marks.
+- Everything must be CC0 or your own work, with its source in `environments/README.md` in 3d-assets. No manufacturer logos or other marks.
 - Keep the Meshtastic mark. A place can carry Meshtastic branding as the tent does; it never replaces it with another logo.
 - Build from scripts so the image can be rebuilt. Don't commit `.blend` files or rendered PNGs; only the HEIC and its anchors ship.
 

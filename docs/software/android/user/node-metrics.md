@@ -1,7 +1,7 @@
 ---
 title: Node Metrics
 sidebar_position: 5
-last_updated: 2026-11-20
+last_updated: 2026-12-03
 description: Telemetry dashboards for each mesh node — device health, environment sensors, air quality, signal quality, power, traceroute, and position history.
 parent: User Guide
 ---
@@ -23,7 +23,9 @@ The **Position** row expands to show location data for nodes that share GPS:
 
 ![Position inline content](/img/android/docs/nodes_position.webp)
 
-> ℹ️ **Note:** Metrics are only available when they have been reported by the remote node. Metrics update at intervals configured on each node's telemetry settings.
+:::note
+Metrics are only available when they have been reported by the remote node. Metrics update at intervals configured on each node's telemetry settings.
+:::
 
 ## Device Metrics
 
@@ -39,7 +41,9 @@ Basic operating information reported by each node:
 
 Device Metrics has no cards on the node detail screen. Use the chart button on its row to open the Device Metrics screen, where battery level, voltage, ChUtil, and AirUtil are plotted over time and every reading — uptime included — is listed with its timestamp underneath. Pick a time frame at the top of the screen, and use the save icon in the app bar to export the visible history as CSV.
 
-> 💡 **Tip:** Where a category does show cards — Environment, Air Quality, and Power — touch & hold a card to copy its value to the clipboard. On a chart screen, pinch to zoom the time axis.
+:::tip
+Where a category does show cards — Environment, Air Quality, and Power — touch & hold a card to copy its value to the clipboard. On a chart screen, pinch to zoom the time axis.
+:::
 
 ## Environment Metrics
 
@@ -67,23 +71,29 @@ The BME680 **IAQ (Indoor Air Quality)** index is a single 0–500+ value derived
 | 251–350 | Severely Polluted |
 | 351 and up | Extremely Polluted |
 
-On a node's detail screen the **IAQ** tile shows the value with its band label, such as **120 (Lightly Polluted)**, in the band's color.
+On a node's detail screen the **IAQ** tile leads the environment readings. It shows the value with its band label, such as **120 (Lightly Polluted)**, in the band's color, with a gradient bar marking where the value falls on the scale. Tap it to open the legend.
 
 ![IAQ legend listing the seven bands with their colors](/img/android/docs/node-metrics_iaq_scale.webp)
 
-> 💡 **Tip:** Environment metrics require a sensor connected to the remote node. Not all nodes report environmental data. See [Telemetry & Sensors](telemetry-and-sensors.md) for a full list of supported sensors.
+:::tip
+Environment metrics require a sensor connected to the remote node. Not all nodes report environmental data. See [Telemetry & Sensors](telemetry-and-sensors.md) for a full list of supported sensors.
+:::
 
 ## Air Quality Metrics
 
-Air Quality is a dedicated metrics view for nodes equipped with a particulate-matter and/or CO₂ sensor. It is **separate from the BME680 IAQ reading** listed under Environment Metrics — IAQ is a single gas-resistance-derived index, while the Air Quality view charts the underlying particulate and CO₂ measurements.
+Air Quality is a dedicated metrics view for nodes equipped with a particulate-matter, gas index or CO₂ sensor. It is **separate from the BME680 IAQ reading** listed under Environment Metrics — IAQ is a single gas-resistance-derived index, while the Air Quality view charts the particulate, VOC, NOx and CO₂ measurements.
+
+The indexes come first, then CO₂, then the raw particulate readings: AQI, VOC Index, NOx Index, CO₂, PM2.5, PM1.0, PM10.
 
 | Metric | Unit | Description |
 |--------|------|-------------|
-| PM1.0 | µg/m³ | Particulate matter up to 1.0 micron |
-| PM2.5 | µg/m³ | Particulate matter up to 2.5 microns |
-| PM10 | µg/m³ | Particulate matter up to 10 microns |
-| AQI | EPA index | EPA **NowCast** AQI computed from the node's recent PM2.5 history, with a color-coded severity label. Shown next to PM2.5 once enough readings have accumulated. |
+| AQI | EPA index | EPA **NowCast** AQI computed from the node's recent PM2.5 history, with a color-coded severity label and a gradient bar. Readings are averaged per clock hour, as EPA does, and the AQI shows while 2 of the last 3 clock hours have a reading. |
+| VOC Index | 1–500 | Sensirion VOC index (SGP40, SGP41, SEN5x): **Normal** up to 100, **Moderate** up to 250, **High** up to 400, **Very High** above, with a gradient bar |
+| NOx Index | 1–500 | Sensirion NOx index (SGP41, SEN5x): **Normal** up to 20, **Moderate** up to 150, **High** up to 300, **Very High** above, with a gradient bar |
 | CO₂ | ppm | Carbon dioxide concentration |
+| PM2.5 | µg/m³ | Particulate matter up to 2.5 microns |
+| PM1.0 | µg/m³ | Particulate matter up to 1.0 micron |
+| PM10 | µg/m³ | Particulate matter up to 10 microns |
 | CO₂ temperature | °C / °F | Temperature reported by the CO₂ sensor itself (e.g. SCD4x) |
 | CO₂ humidity | % | Relative humidity reported by the CO₂ sensor |
 
@@ -102,7 +112,8 @@ CO₂ readings are color-coded by severity so you can read air quality at a glan
 The **Air-Quality Metrics** row is always listed on the node detail screen; its chart button appears once the node has reported air-quality telemetry. From the Air Quality view you can:
 
 - Select a **time frame** for the charts. Particulate readings share one axis scaled so zero readings stay visible, and CO₂ has its own axis on the right so it can't flatten them.
-- Filter with **metric chips** — only metrics that have data are shown.
+- Filter with **metric chips** — only metrics that have data are shown. While the log has an AQI, the chart starts on the indexes and CO₂, and the particulate readings stay off the chart and out of the log entries that have an AQI. A chip you turn on or off stays that way the next time you open the view; the Environment chart's legend chips work the same way.
+- Tap the **AQI**, **VOC Index** or **NOx Index** tile on the node's detail screen to open its legend.
 - **Refresh / request** the latest air-quality telemetry.
 - **Export to CSV** for analysis in a spreadsheet.
 
@@ -120,11 +131,11 @@ Radio signal quality information:
 
 ### Signal Quality Reference
 
-Signal quality is rated from **SNR relative to the active LoRa modem preset's demodulation floor**, not from fixed thresholds — a given SNR means different things on different presets (for example, −16 dB rates Good on Long Fast but None on Short Fast). When RSSI and a noise-floor reading are both available, the app also rates their difference against the preset limit and uses the worse rating. Otherwise, RSSI is display-only. In the table, *limit* is the preset's SNR limit.
+Signal quality is rated from **SNR relative to your radio's demodulation floor** (its modem preset's, or its spreading factor's on custom LoRa settings), not from fixed thresholds — a given SNR means different things on different presets (for example, −16 dB rates Good on Long Fast but None on Short Fast). When RSSI and a noise-floor reading are both available, the app also rates their difference against the same limit and uses the worse rating. Otherwise, RSSI is display-only. In the table, *limit* is that SNR limit.
 
 | Quality | Criteria |
 |---------|----------|
-| Good | SNR above the preset's limit |
+| Good | SNR above the limit |
 | Fair | less than 5.5 dB below the limit |
 | Bad | 5.5 dB to 7.5 dB below the limit |
 | None | more than 7.5 dB below the limit |

@@ -2,11 +2,16 @@
 title: Settings
 parent: User Guide
 sidebar_position: 7
+keywords: ["update","app store"]
 ---
 
 # Settings
 
 The Settings tab lets you configure the app and your connected Meshtastic radio.
+
+## App Updates
+
+On iPhone and iPad, the app checks the App Store once a day for a newer version. When one is out and your device's iOS version can run it, a **New Version Available** sheet shows its release notes once. **Update** opens the App Store page and **Not Now** closes the sheet until the next version. While the update is waiting, an **Update Available** row stays at the top of Settings. TestFlight builds don't check.
 
 ## App Settings
 
@@ -41,7 +46,7 @@ The Configure picker lists live nodes from the current node database, with favor
 
 ### LoRa
 
-**Set Up Radio**, at the top of Radio Configuration, walks through region, preset and name for the connected radio, and on firmware 2.8 its status and nearby meshes; see [Getting Started](getting-started.md#step-3-set-up-your-radio). The LoRa screen has every setting:
+**Set Up Radio**, at the top of Radio Configuration, walks through region, preset and name for the connected radio, and on firmware 2.8 its status and nearby meshes. Once the radio has a region, the row reads **Edit Radio Settings** and opens the same steps; see [Getting Started](getting-started.md#step-3-set-up-your-radio). The LoRa screen has every setting:
 
 | Setting | Description |
 |---------|-------------|
@@ -49,7 +54,7 @@ The Configure picker lists live nodes from the current node database, with favor
 | Modem Preset | Speed/range trade-off. Which preset to use depends on your region — on firmware 2.8+ the list is filtered to those legal there, and the recommended one differs by region (see below). |
 | Bandwidth | Available under **Advanced** when **Use Preset** is off. The protobuf default value of 0 is shown as its effective firmware value: 250 kHz in sub-GHz regions and 812.5 kHz in the 2.4 GHz region. Choices are filtered for the selected region and connected radio. If a stored nonzero bandwidth is unsupported, the app shows a warning and prevents saving until you select a supported value. |
 | Hop Limit | The number of times a message is repeated by other nodes. Higher values increase range but also mesh traffic. |
-| Frequency Slot | Fine-tune the exact frequency within your region. |
+| Frequency Slot | Fine-tune the exact frequency within your region. Changing the region, preset or bandwidth sets it back to the default, since the same slot number is a different frequency after the change. |
 | Frequency Override | Use a specific frequency in MHz instead of the calculated slot. The LoRa and Licensed Operator settings show the stored frequency without rounding it. |
 
 On firmware **2.8.0 or later**, the radio tells the app which modem presets are legal in each region. When you pick a region, the Presets list narrows to the compatible set, and if your current preset isn't allowed there the app switches you to the region's recommended preset: **Long Turbo** in the US, the region's default elsewhere. Setting the region to **US** on a newly flashed node moves the stock **Long Fast** preset to **Long Turbo** — Long Fast's bandwidth is not US-compliant — while a deliberately chosen preset that is legal in the US is kept. Amateur (ham) bands such as the Tiny and Narrow presets are marked **licensed** — the app shows a warning, and you should enable **Licensed Operator** (and set your call sign) in **User** config before transmitting. On older firmware the full preset list is shown unchanged.
@@ -62,13 +67,13 @@ Manage up to 8 channels (0–7). Channel 0 is the primary broadcast channel. Add
 
 **Precise Location** is offered only on a channel with a private key. A channel anyone can decrypt shares an approximate location at most: one with no key, a 1 byte key, the default key, or a secondary channel with no key of its own under such a primary. This holds for channels added from a QR code or link too, whatever precision the link carried. Giving the primary such a key, or joining a mesh that uses one, brings secondaries with no key of their own down to approximate first.
 
-When sharing channels, the share screen can also **Print Label** on a Niimbot D110 label printer: the channel QR, the channel's name, its region and preset, and whether scanning it adds or replaces channels, on a 12 mm die-cut label. A set of several channels with their own keys can make a QR too dense to print at that size; the print sheet says so, and sharing fewer channels fixes it.
+When sharing channels, the share screen can also **Print Label** on a Niimbot D110 or B1 label printer: the channel QR, the channel's name, its region and preset, and whether scanning it adds or replaces channels, on a 12 mm die-cut label on the D110, or a 50 × 30 or 50 × 70 mm one on the B1. A set of several channels with their own keys can make a QR too dense to print at that size; the print sheet says so, and sharing fewer channels fixes it.
 
 When sharing channels, the share screen shows a QR code and link, and — on iPhones with NFC hardware (iOS 18 or later) — a **Write to NFC Tag** button. Hold a writable NFC tag near the top of your iPhone to save the channel link to it, replacing any content the tag already held; tapping that tag on another phone opens the same add-or-replace channels flow the QR code does.
 
 ### Security
 
-Configure PKI (Public Key Infrastructure) encryption for direct messages. Requires firmware 2.5+.
+Configure PKI (Public Key Infrastructure) encryption for direct messages. Requires firmware 2.5+. This section also holds the serial output and debug log streaming switches.
 
 #### Packet Authenticity
 
@@ -115,7 +120,7 @@ BLE radio settings including PIN mode and power saving. Changes apply on next ra
 
 ### Device
 
-Device role, serial output, debug log streaming, and node info broadcast interval.
+Device role, rebroadcast mode, node info broadcast interval, button and LED options, time zone, and GPIO pins. Serial output and debug log streaming are under [Security](#security).
 
 The **Repeater** role is deprecated and can no longer be selected for new configurations. If a node is still set to Repeater it is shown as "Repeater (Deprecated)" with a reminder to switch it to a Router-based role (Router or Router Late).
 

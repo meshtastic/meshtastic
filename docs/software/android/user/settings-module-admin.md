@@ -1,7 +1,7 @@
 ---
 title: Settings — Modules & Admin
 sidebar_position: 8
-last_updated: 2026-11-25
+last_updated: 2026-12-18
 description: Configure optional feature modules (MQTT, telemetry, canned messages, TAK, and more) and perform device administration.
 parent: User Guide
 ---
@@ -183,7 +183,9 @@ Codec2 audio support for low-bandwidth voice communication over the mesh. This i
 
 GPIO control over the mesh network. Allows a remote node to read or write GPIO pins on another node — useful for activating relays, reading switches, or controlling external hardware from a distance.
 
-> ⚠️ **Warning:** Turning on **Allow undefined pin access** gives remote nodes access to all GPIO pins, which could interfere with the node's own hardware. Turn it on only on dedicated GPIO nodes.
+:::warning
+Turning on **Allow undefined pin access** gives remote nodes access to all GPIO pins, which could interfere with the node's own hardware. Turn it on only on dedicated GPIO nodes.
+:::
 
 | Setting | Description | Default |
 |---------|-------------|---------|
@@ -297,7 +299,9 @@ Each button shows the result under the node: acknowledged, or no confirmation.
 | Factory reset | Returns every setting to its factory default |
 | NodeDB reset | Clears the node database. This dialog carries a **Preserve Favorites?** switch |
 
-> ⚠️ **Warning:** Factory reset erases all settings, channels, and keys, and cannot be undone. Before you reset, use **Export configuration** to save the node's settings and **Backup Keys** on the Security screen to save its keys, so you can put both back afterwards.
+:::warning
+Factory reset erases all settings, channels, and keys, and cannot be undone. Before you reset, use **Export configuration** to save the node's settings and **Backup Keys** on the Security screen to save its keys, so you can put both back afterwards.
+:::
 
 ### Backup & Restore
 
@@ -352,12 +356,13 @@ The **App** section of the **Settings** screen configures the app rather than th
 appears only when your own node is selected. It holds, in order:
 
 - **Allow analytics and crash reporting.** — opt in or out of diagnostics. Google Play build only.
-- **Provide phone location to mesh** — share this phone's position when the node has no GPS fix.
+- **Provide this device's location to mesh** — share this device's position when the node has no GPS fix. Android and the web app.
   It needs precise location: with approximate location allowed, turning it on asks for precise.
   While the phone lies still its GPS rests: after three fixes in a row in the same area, at the precision your node shares its position at, the app stops asking for location until the phone moves, and the node keeps broadcasting the last position. The GPS stays on when no channel shares a position, at full precision, on the Lost and Found role, or on a phone with no motion sensor.
 - **Compact encoding for Cyrillic** — how look-alike characters in names are handled.
 - **Language**, **Theme**, and **Units**. **Units** is metric, imperial, or follow the system, and
-  is the entry [Units & Locale](units-and-locale.md) sends you to.
+  is the entry [Units & Locale](units-and-locale.md) sends you to. On an Android XR headset the app
+  is dark in Full Space whatever **Theme** is set to.
 - **Show full message timestamps**.
 - **Device DB cache limit**, which sets how much history is kept.
 - **Export rangetest packets**, **Export all packets** and **Export node database**.
@@ -369,9 +374,9 @@ appears only when your own node is selected. It holds, in order:
   [App Functions](app-functions.md).
 
 A **Permissions** section sits above **App**, so a user who skipped a permission during
-onboarding can get back to it. **Information** sits below it, with **Show Introduction**,
-**App Notifications**, **System Settings**, **About**, and the app version. **Help &
-Documentation** closes the screen.
+onboarding can get back to it. **Information** sits below it, with **Show Introduction** (also on desktop and web),
+**App Notifications**, **System Settings**, **About**, the app version, and **Chirpy Hop**,
+the runner game. **Help & Documentation** closes the screen.
 
 ### About
 
