@@ -14,6 +14,8 @@ Recent architectural and procedural changes from roughly the last 12 months. New
 Show roughly the last 12 months of changes; archive entries older than a year by removing them.
 -->
 
+**Dec 2026** — [Cinema Environments](cinema-environments.md) — The cinema's render scripts moved from `scripts/cinema/` to the `environments/` folder of [meshtastic/3d-assets](https://github.com/meshtastic/3d-assets). A new place is a script there, then the rendered image, anchors and `CinemaEnvironment` case here.
+
 **Oct 2026** — [SwiftData](swiftdata.md) — Protobufs bumped to `ffd5ad4` for screen mirroring (protobufs#1054): `FromRadio.display_frame` (21) and `display_palette` (22), `AdminMessage.get_display_frame_request` (50) and `set_display_mirror` (51), and `DeviceMetadata.display` (16). The display info is saved as additive V1 properties on `DeviceMetadataEntity` (`displayWidth`, `displayHeight`, `displayFormat`, `displayPanelClass`, `displayHasTouch`, with `hasDisplay` computed), so no migration. Also from the bump: the TAK start time field, and the Heltec Magnetic Power Bank V2 and NODARA hardware models.
 
 **Oct 2026** — [Cinema Environments](cinema-environments.md) — The cinema's render scripts split into `room_base.py` (camera, HDRI, render settings, anchors) and `tent_base.py` (the tent), so an environment can be a room other than the tent, with its own HDRI and its own screen placement. New page on building one.

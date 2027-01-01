@@ -38,7 +38,9 @@ The widget shows as many of those as its size holds, in that order, so a small w
 
 Tap the widget to open the app, or use its refresh control to request fresh stats.
 
-> ℹ️ **Note:** The values reflect the connected node. If the node disconnects, the widget replaces the stats with a status line: **Disconnected**, **Connecting**, or **Device sleeping**. It does not keep the last-known numbers on screen.
+:::note
+The values reflect the connected node. If the node disconnects, the widget replaces the stats with a status line: **Disconnected**, **Connecting**, or **Device sleeping**. It does not keep the last-known numbers on screen.
+:::
 
 ## Node Tracker
 
@@ -66,13 +68,15 @@ If your node list does not include the node you picked, because you removed it o
 
 The **Telemetry** widget shows one node's sensor readings as tiles, the same tiles the node's details show, with the same units and precision:
 
-- **Environment**: temperature, humidity, pressure, dew point, gas resistance, IAQ, light, wind, rain, soil temperature, soil moisture, radiation and weight
-- **Air quality**: PM1.0, PM2.5, PM10 and CO₂
+- **Environment**: temperature, humidity, pressure, dew point, IAQ, gas resistance, light, wind, rain, soil temperature, soil moisture, radiation and weight
+- **Air quality**: AQI, VOC index, NOx index, CO₂, PM2.5, PM1.0 and PM10
 - **Power**: voltage and current for each channel, named with the labels you gave the channels
 
 The humidity tile also shows the dew point under the percentage when the node reports both temperature and humidity.
 
-It shows every reading the node reports, in that order, and you can hide any of them. The node's chip sits beside the readings, and the line under them says when the newest reading arrived.
+The AQI, VOC, NOx and IAQ tiles show the band name and a gradient bar with a dot at the value. The AQI is worked out from the node's PM2.5 readings and shows only while it is current; when it lapses, the widget redraws within a few minutes and its tile goes.
+
+It shows every reading the node reports, in that order, and you can hide any of them. While an index shows, the raw readings it comes from are left out: PM1.0, PM2.5 and PM10 behind the AQI, and gas resistance behind IAQ. Turn on **Raw readings** in the setup screen to show them too. The node's chip sits beside the readings, and the line under them says when the newest reading arrived.
 
 - A widget narrower than two columns shows the first reading.
 - A widget under two rows tall shows the first readings in a row: two up to three columns wide, four from four columns.
@@ -93,7 +97,9 @@ The widget shows readings the app has already saved, so it works with no radio c
 
 To track a different node or change the readings later, touch & hold the widget and choose the widget's settings or reconfigure option. The exact wording depends on your launcher.
 
-> ℹ️ **Note:** The widgets are Android-only. They are not available in the desktop app.
+:::note
+The widgets are Android-only. They are not available in the desktop app.
+:::
 
 ## Related Topics
 

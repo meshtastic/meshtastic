@@ -42,7 +42,7 @@ Supported environmental sensors:
 |--------|--------|-------|
 | BME680 | Gas Resistance / IAQ | Volatile organic compounds |
 | PMSA003I | PM1.0, PM2.5, PM10 | See [Air Quality Metrics](#air-quality-metrics) |
-| SEN55 | PM, Temp, Humidity | Multi-sensor. Its NOx and VOC indices are recorded and included in a CSV export, but are not shown as cards or charts |
+| SEN55 | PM, VOC, NOx, Temp, Humidity | Multi-sensor. Its VOC and NOx indexes show as cards and chart series |
 | SEN6x | PM, CO₂, Temp, Humidity | Its status register is always exported; when it reports a fault (fan, RH&T, gas, CO₂, HCHO or PM), the fault names appear as a Sensor Status card and on each Air Quality log entry |
 
 ### Soil
@@ -121,6 +121,8 @@ Nodes with particulate matter or CO₂ sensors report air quality data:
 | PM1.0 | µg/m³ | Ultrafine particulate matter |
 | PM2.5 | µg/m³ | Fine particulate matter |
 | PM10 | µg/m³ | Coarse particulate matter |
+| VOC Index | 1–500 | Volatile organic compounds, from a Sensirion SGP40, SGP41 or SEN5x |
+| NOx Index | 1–500 | Nitrogen oxides, from a Sensirion SGP41 or SEN5x |
 | CO₂ | ppm | Carbon dioxide concentration |
 
 CO₂ sensors such as the SCD4x also report their own temperature and humidity, which appear alongside the readings above. From PM2.5 history the app additionally derives an **EPA NowCast AQI** value.
