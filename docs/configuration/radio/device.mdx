@@ -9,7 +9,7 @@ import Tabs from "@theme/Tabs";
 import TabItem from "@theme/TabItem";
 import { Icon } from "@iconify/react";
 
-The device config options are: Role, Rebroadcast Mode, GPIO for User Button, GPIO for PWM Buzzer, Node Info Broadcast Seconds, Double Tap as Button Press, Timezone Definition, and LED Heartbeat Disabled. Device config uses an admin message sending a `Config.Device` protobuf.
+The device config options are: Role, Rebroadcast Mode, GPIO for User Button, GPIO for PWM Buzzer, Node Info Broadcast Seconds, Double Tap as Button Press, Timezone Definition, LED Heartbeat Disabled, and Buzzer Mode. Device config uses an admin message sending a `Config.Device` protobuf.
 
 ## Device Config Values
 
@@ -19,15 +19,15 @@ The device config options are: Role, Rebroadcast Mode, GPIO for User Button, GPI
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CLIENT         | App connected or stand alone messaging device. Rebroadcasts packets when no other node has done so.                                                              | General use for individuals needing to communicate over the Meshtastic network with support for client applications.                                        |
 | CLIENT_MUTE    | Device that does not forward packets from other devices.                                                                                                         | Situations where a device needs to participate in the network without assisting in packet routing, reducing network load.                                   |
-| CLIENT_HIDDEN  | Device that only broadcasts as needed for stealth or power savings.                                                                                              | Use in stealth/hidden deployments or to reduce airtime/power consumption while still participating in the network.                                          |
-| CLIENT_BASE    | Personal base station: always rebroadcasts packets from or to its favorited nodes. Handles all other packets like CLIENT.                                        | Use for stronger attic/roof “base station” nodes to distribute messages more widely from your own weaker, indoor, or less-well-positioned nodes.            |
+| CLIENT_HIDDEN  | Device that only broadcasts as needed for stealth or power savings. Hidden in Nodes list.                                                                                              | Use in stealth/hidden deployments or to reduce airtime/power consumption while still participating in the network.                                          |
+| CLIENT_BASE    | Personal base station: always rebroadcasts packets from or to its favorited nodes (early when heard directly from a favorited client, like ROUTER_LATE otherwise), and fills in broadcasts like ROUTER_LATE for nearby (0-hop) favorited clients. Handles all other packets like CLIENT. | Use for stronger attic/roof “base station” nodes to distribute messages more widely from your own weaker, indoor, or less-well-positioned nodes.            |
 | TRACKER        | Broadcasts GPS position packets as priority.                                                                                                                     | Tracking the location of individuals or assets, especially in scenarios where timely and efficient location updates are critical.                           |
-| LOST_AND_FOUND | Broadcasts location as message to default channel regularly to assist with device recovery.                                                                  | Used for recovery efforts of a lost device.                                                                                                                 |
+| LOST_AND_FOUND | Broadcasts location as message to default channel regularly to assist with device recovery.                                                                      | Used for recovery efforts of a lost device.                                                                                                                 |
 | SENSOR         | Broadcasts telemetry packets as priority.                                                                                                                        | Deploying in scenarios where gathering environmental or other sensor data is crucial, with efficient power usage and frequent updates.                      |
 | TAK            | Optimized for ATAK system communication, reduces routine broadcasts.                                                                                             | Integration with ATAK systems (via the Meshtastic ATAK Plugin) for communication in tactical or coordinated operations.                                     |
 | TAK_TRACKER    | Enables automatic TAK PLI broadcasts and reduces routine broadcasts.                                                                                             | Standalone PLI integration with ATAK systems for communication in tactical or coordinated operations.                                                       |
-| ROUTER         | Infrastructure node for extending network coverage by always rebroadcasting packets once. Visible in Nodes list.                                                 | Best positioned in strategic locations to maximize the network's overall coverage. Device is shown in topology.                                             |
-| ROUTER_LATE    | Infrastructure node that always rebroadcasts packets once but only after all other modes, ensuring additional coverage for local clusters. Visible in Nodes list. More details in our blog: [Demystifying Router Late](/blog/demystifying-router-late/) | Ideal for covering dead spots or ensuring reliability for a cluster of nodes where placement doesn’t benefit the broader mesh. Device is shown in topology. |
+| ROUTER         | Infrastructure node for extending network coverage by always rebroadcasting packets once. Rebroadcasts before CLIENTs get a chance, which cancels their rebroadcasts.                                               | Best positioned in strategic locations to maximize the network's overall coverage. Device is shown in topology.                                             |
+| ROUTER_LATE    | Infrastructure node that always rebroadcasts packets once but only after all other modes, ensuring additional coverage for local clusters while allowing CLIENTs a chance to rebroadcast. More details in our blog: [Demystifying Router Late](/blog/demystifying-router-late/) | Ideal for covering dead spots or ensuring reliability for a cluster of nodes where placement doesn’t benefit the broader mesh. Device is shown in topology. |
 
 :::tip
 Still not sure which role to use? Check out our blog post: [Choosing the Right Device Role](/blog/choosing-the-right-device-role/)
@@ -39,25 +39,25 @@ Looking for ROUTER_CLIENT? This role was deprecated in firmware 2.3.15. Learn mo
 
 This table shows the **default** values after selecting a preset. As always, individual settings can be adjusted after choosing a preset.
 
-| Device Role    | BLE/Wi-Fi/Serial | Screen Enabled | Power Consumption | Retransmit     | Prioritized Routing | Visible in Nodes List |
-| -------------- | --------------- | -------------- | ----------------- | -------------- | ------------------- | --------------------- |
-| CLIENT         | Yes             | Yes            | Regular           | Yes            | No                  | Yes                   |
-| CLIENT_MUTE    | Yes             | Yes            | Lowest            | No             | No                  | Yes                   |
-| CLIENT_HIDDEN  | Yes             | Yes            | Lowest            | Local Only     | No                  | No                    |
-| CLIENT_BASE    | Yes             | Yes            | Regular           | Yes            | Favorites Only[^3]  | Yes                   |
-| TRACKER        | Yes             | No             | Regular / Low     | Awake Only[^1] | No                  | Yes                   |
-| LOST_AND_FOUND | Yes             | No             | Regular           | Yes            | No                  | Yes                   |
-| SENSOR         | Yes             | No             | Regular / Low     | Awake Only[^1] | No                  | Yes                   |
-| TAK            | Yes             | Optional       | Regular           | Yes            | No                  | Yes                   |
-| TAK_TRACKER    | Yes             | Optional       | Regular           | Yes            | No                  | Yes                   |
-| ROUTER         | No[^2]          | No             | High              | Yes            | Yes                 | Yes                   |
-| ROUTER_LATE    | Yes             | Yes            | High              | Yes            | No                  | Yes                   |
+| Device Role    | BLE/Wi-Fi/Serial | Screen Wakes on Message | Power Consumption | Retransmit     | Prioritized Routing | Visible in Nodes List |
+| -------------- | --------------- | ------------------------ | ----------------- | -------------- | ------------------- | --------------------- |
+| CLIENT         | Yes             | Yes                      | Regular           | Yes            | No                  | Yes                   |
+| CLIENT_MUTE    | Yes             | Yes                      | Lowest            | No             | No                  | Yes                   |
+| CLIENT_HIDDEN  | Yes             | Yes                      | Lowest            | Local Only     | No                  | No                    |
+| CLIENT_BASE    | Yes             | Yes                      | Regular           | Yes            | Favorites Only[^3]  | Yes                   |
+| TRACKER        | Yes             | No                       | Regular / Low     | Awake Only[^1] | No                  | Yes                   |
+| LOST_AND_FOUND | Yes             | No                       | Regular           | Yes            | No                  | Yes                   |
+| SENSOR         | Yes             | No                       | Regular / Low     | Awake Only[^1] | No                  | Yes                   |
+| TAK            | Yes             | No                       | Regular           | Yes            | No                  | Yes                   |
+| TAK_TRACKER    | Yes             | No                       | Regular           | Yes            | No                  | Yes                   |
+| ROUTER         | No[^2]          | No                       | High              | Yes            | Yes                 | Yes                   |
+| ROUTER_LATE    | No[^2]          | No                       | High              | Yes            | No                  | Yes                   |
 
 [^1]: **Awake Only** indicates retransmissions will occur normally but not while asleep between transmission intervals.
 
-[^2]: The `ROUTER` role enables [Power Saving](/docs/configuration/radio/power/#power-saving) by default (ESP32 only). When needing to update a `ROUTER` via BLE, it's recommended you utilize an admin channel to temporarily change the role in order to update and then revert when done.
+[^2]: The `ROUTER` and `ROUTER_LATE` roles enable [Power Saving](/docs/configuration/radio/power/#power-saving) by default (ESP32 only). When needing to update a `ROUTER` or `ROUTER_LATE` via BLE, it's recommended you utilize an admin channel to temporarily change the role in order to update and then revert when done.
 
-[^3]: **Favorites Only** indicates that the `CLIENT_BASE` will prioritize packets from or to any favorited nodes. From your `CLIENT_BASE`, you should favorite all of your other nodes which are typically within range of the better-positioned `CLIENT_BASE` base station.
+[^3]: **Favorites Only** indicates that `CLIENT_BASE` relays packets heard directly (0 hops) from a favorited non-infrastructure node early like `ROUTER`, always rebroadcasts other packets from or to favorited nodes like `ROUTER_LATE`, and fills in mesh broadcasts like `ROUTER_LATE` when a nearby (0-hop, RF-heard) non-infrastructure favorite hasn't relayed them. Favorited `ROUTER`, `ROUTER_LATE`, `CLIENT_BASE`, and MQTT-heard nodes are excluded from early relay and broadcast fill-in so local routers can still be favorited for Zero-Cost Hops. From your `CLIENT_BASE`, favorite your other nearby nodes that benefit from its better positioning.
 
 ## Notes about Power Saving + Role behavior
 
@@ -67,7 +67,7 @@ Every role except for the `TRACKER` and `SENSOR` roles are capable of traditiona
 
 Timeout configurations of `display.screen_on_secs` (Screen timeout), `power.min_wake_secs` (Minimum time till sleep), and `power.wait_bluetooth_secs` (Bluetooth timeout) will delay a node's transition to a sleep state. The timeouts and subsequent transition to sleep states may also be _reset_ by external events or actions such as receiving a packet, pressing a button, or connecting via client through serial or other means.
 
-For the `ROUTER` role, the `power.is_power_saving` behavior of sleep is enabled automatically and cannot be turned off.
+For the `ROUTER` and `ROUTER_LATE` roles, the `power.is_power_saving` behavior of sleep is enabled automatically (unless Wi-Fi or a USB serial console is active) and `display.screen_on_secs` and `power.wait_bluetooth_secs` default to 1 second.
 
 ### ESP32 and NRF52 Platforms
 
@@ -77,14 +77,14 @@ In the `TRACKER` and `SENSOR` roles, there are special sleep behaviors when comb
 
 This setting defines the device's behavior for how messages are rebroadcasted.
 
-|        Value         |                                                                                                  Description                                                                                                  |
-| :------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|        `ALL`         |               ALL (Default) - This setting will rebroadcast ALL messages from its primary mesh as well as other meshes with the same modem settings, including when encryption settings differ.               |
-| `ALL_SKIP_DECODING`  |                                  ALL_SKIP_DECODING - Kept for compatibility; behaves the same as `ALL`.                                  |
-|     `LOCAL_ONLY`     |             LOCAL_ONLY - Ignores observed messages from foreign meshes that are open or those which it cannot decrypt. Only rebroadcasts message on the nodes local primary / secondary channels.             |
-|     `KNOWN_ONLY`     |            KNOWN_ONLY - Ignores observed messages from foreign meshes like LOCAL_ONLY, but takes it a step further by also ignoring messages from nodenums not in the node's known list (NodeDB).             |
-|        `NONE`        |                                       NONE - Only permitted for SENSOR, TRACKER and TAK_TRACKER roles, this will inhibit all rebroadcasts, not unlike CLIENT_MUTE role.                                       |
-| `CORE_PORTNUMS_ONLY` | CORE_PORTNUMS_ONLY - Ignores packets from non-standard portnums such as: TAK, RangeTest, PaxCounter, etc. Only rebroadcasts packets with standard portnums: NodeInfo, Text, Position, Telemetry, and Routing. |
+| Value | Description |
+| --- | --- |
+| `ALL` | ALL (Default) - This setting will rebroadcast ALL messages from its primary mesh as well as other meshes with the same modem settings, including when encryption settings differ. |
+| `ALL_SKIP_DECODING` | ALL_SKIP_DECODING - Kept for compatibility; behaves the same as `ALL`. |
+| `LOCAL_ONLY` | LOCAL_ONLY - Ignores observed messages from foreign meshes that are open or those which it cannot decrypt. Only rebroadcasts messages on the node's local primary / secondary channels. |
+| `KNOWN_ONLY` | KNOWN_ONLY - Ignores observed messages from foreign meshes like LOCAL_ONLY, but takes it a step further by also ignoring messages from nodenums not in the node's known list (NodeDB). |
+| `NONE` | NONE - Not permitted on ROUTER or ROUTER_LATE roles, this will inhibit all rebroadcasts, not unlike CLIENT_MUTE role. |
+| `CORE_PORTNUMS_ONLY` | CORE_PORTNUMS_ONLY - Ignores packets from non-standard portnums such as: TAK, RangeTest, PaxCounter, etc. Only rebroadcasts packets with standard portnums: NodeInfo, Text, Position, Telemetry, Routing, Admin, Alert, Key Verification, Waypoint, Traceroute, and Store and Forward. |
 
 ## GPIO for User Button
 
@@ -111,6 +111,18 @@ To set the timezone, use the POSIX TZ Database string for the relevant region. H
 ## LED Heartbeat Disabled
 
 If true, disable the default blinking LED (LED_PIN) behavior on the device.
+
+## Buzzer Mode
+
+Controls buzzer behavior for audio feedback (firmware 2.7.0+, currently configurable via the CLI and on-device menus).
+
+| Value | Description |
+| --- | --- |
+| `ALL_ENABLED` | ALL_ENABLED (Default) - Buzzer is enabled for all audio feedback, including button presses, system tones, and alerts. |
+| `DISABLED` | DISABLED - All buzzer audio feedback is disabled. |
+| `NOTIFICATIONS_ONLY` | NOTIFICATIONS_ONLY - Buzzer is enabled only for notifications and alerts, not for button presses or system tones. |
+| `SYSTEM_ONLY` | SYSTEM_ONLY - Buzzer is enabled only for non-notification system tones (such as button presses, startup, and shutdown), not alerts. |
+| `DIRECT_MSG_ONLY` | DIRECT_MSG_ONLY - Buzzer is enabled only for direct message notifications and alerts, not button presses or channel broadcasts. |
 
 ## Device Config Client Availability
 
@@ -158,7 +170,7 @@ If true, disable the default blinking LED (LED_PIN) behavior on the device.
 
 :::info
 
-Device Config is available for Android.
+All device config options other than Buzzer Mode are available for Android.
 
 1. Open the Meshtastic App
 2. Navigate to: **Settings > Device**
@@ -171,7 +183,7 @@ Device Config is available for Android.
 ### Apple
 
 :::info
-All device config options other than NTP Server are available on iOS, iPadOS and macOS at Settings > Device Configuration > Device.
+All device config options other than Buzzer Mode are available on iOS, iPadOS and macOS at Settings > Radio Configuration > Device.
 :::
 
 </TabItem>
@@ -185,14 +197,17 @@ All device config options are available in the python CLI. Example commands are 
 
 :::
 
-| Setting                           | Acceptable Values                                                  | Default           |
-| --------------------------------- | ------------------------------------------------------------------ | ----------------- |
-| device.role                       | `CLIENT`, `CLIENT_MUTE`, `ROUTER`, `TRACKER`, `SENSOR`             | `CLIENT`          |
-| device.rebroadcast_mode           | `ALL`, `ALL_SKIP_DECODING`, `LOCAL_ONLY`                           | `ALL`             |
-| device.button_gpio                | `0` - `34`                                                         | `0`               |
-| device.buzzer_gpio                | `0` - `34`                                                         | `0`               |
-| device.node_info_broadcast_secs   | `3600` - `UINT MAX`                                                | `10800` (3 hours) |
-| device.double_tap_as_button_press | `false`, `true`                                                    | `false`           |
+| Setting                           | Acceptable Values                                                                                                              | Default           |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------- |
+| device.role                       | `CLIENT`, `CLIENT_MUTE`, `CLIENT_HIDDEN`, `CLIENT_BASE`, `TRACKER`, `LOST_AND_FOUND`, `SENSOR`, `TAK`, `TAK_TRACKER`, `ROUTER`, `ROUTER_LATE` | `CLIENT`          |
+| device.rebroadcast_mode           | `ALL`, `ALL_SKIP_DECODING`, `LOCAL_ONLY`, `KNOWN_ONLY`, `NONE`, `CORE_PORTNUMS_ONLY`                                           | `ALL`             |
+| device.button_gpio                | `integer` (`0` uses board default)                                                                                             | `0`               |
+| device.buzzer_gpio                | `integer` (`0` uses board default)                                                                                             | `0`               |
+| device.node_info_broadcast_secs   | `3600` - `2147483647`                                                                                                          | `10800` (3 hours) |
+| device.double_tap_as_button_press | `false`, `true`                                                                                                                | `false`           |
+| device.tzdef                      | POSIX TZ string (up to 64 characters)                                                                                          | `""` (UTC)        |
+| device.led_heartbeat_disabled     | `false`, `true`                                                                                                                | `false`           |
+| device.buzzer_mode                | `ALL_ENABLED`, `DISABLED`, `NOTIFICATIONS_ONLY`, `SYSTEM_ONLY`, `DIRECT_MSG_ONLY`                                              | `ALL_ENABLED`     |
 
 :::tip
 
@@ -218,7 +233,7 @@ meshtastic --set device.tzdef UTC0
 ### Web
 
 :::info
-All device config options are available in the Web UI.
+All device config options (except Buzzer Mode) are available in the Web UI.
 :::
 
 </TabItem>
